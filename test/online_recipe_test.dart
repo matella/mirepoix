@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mirepoix/domain/online_recipe_service.dart';
+import 'package:mirepoix/ui/widgets/recipe_image_frame.dart';
 
 void main() {
   group('OnlineRecipeService', () {
@@ -146,6 +147,17 @@ void main() {
       expect(recipe.steps[0].visualMotif, 'skillet');
       expect(recipe.steps[1].visualMotif, 'mix');
       expect(recipe.steps[2].visualMotif, 'boil');
+
+      // On Web, third-party blog image URLs route through CORS-safe wsrv.nl
+      final webImg = RecipeImageFrame.resolveDisplayUrl(
+        recipe.imageUrl,
+        isWeb: true,
+      );
+      expect(webImg, startsWith('https://wsrv.nl/?url='));
+      expect(
+        RecipeImageFrame.resolveDisplayUrl(recipe.imageUrl, isWeb: false),
+        recipe.imageUrl,
+      );
     });
   });
 }
