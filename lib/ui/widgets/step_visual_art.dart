@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import 'recipe_image_frame.dart';
 
 /// Displays a real per-step photograph when `imageUrl` is available, or a
 /// refined editorial cookbook line-art illustration for offline reliability.
@@ -50,16 +51,10 @@ class StepVisualArt extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              if (imageUrl.trim().isNotEmpty)
-                Image.network(
-                  imageUrl.trim(),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => fallback,
-                  loadingBuilder: (_, child, progress) =>
-                      progress == null ? child : fallback,
-                )
-              else
-                fallback,
+              RecipeImageFrame(
+                imageUrl: imageUrl,
+                fallback: fallback,
+              ),
               Positioned(
                 left: 10,
                 bottom: 8,

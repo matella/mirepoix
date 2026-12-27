@@ -93,9 +93,24 @@ class GroceriesScreen extends StatelessWidget {
               const Spacer(),
               if (hasChecked)
                 TextButton(
+                  onPressed: () {
+                    final moved = store.moveCheckedGroceriesToPantry();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Moved $moved bought ${moved == 1 ? 'item' : 'items'} into Pantry',
+                        ),
+                      ),
+                    );
+                  },
+                  style: TextButton.styleFrom(foregroundColor: c.sage),
+                  child: const Text('→ Pantry'),
+                ),
+              if (hasChecked)
+                TextButton(
                   onPressed: store.clearCheckedGroceries,
                   style: TextButton.styleFrom(foregroundColor: c.terracotta),
-                  child: const Text('Clear checked'),
+                  child: const Text('Clear'),
                 ),
               const SizedBox(width: 4),
               SizedBox(

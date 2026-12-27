@@ -1,9 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mirepoix/data/seed_recipes.dart';
+import 'package:mirepoix/domain/ai_visual_service.dart';
 import 'package:mirepoix/domain/grocery_merger.dart';
 import 'package:mirepoix/domain/pantry_matcher.dart';
 import 'package:mirepoix/domain/recipe_importer.dart';
 import 'package:mirepoix/models/recipe.dart';
+import 'package:mirepoix/state/cookbook_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('PantryMatcher', () {
@@ -122,6 +129,59 @@ void main() {
       expect(recipe.steps.length, 2);
       expect(recipe.steps.first.durationSeconds, 2700);
       expect(recipe.steps.last.durationSeconds, 1320);
+    });
+  });
+
+  group('AiVisualService & Kitchen Pantry Loop', () {
+    test('returns offline base64 data URI when Gemini/Imagen API key is configured', () async {
+      final client = MockClient((request) async {
+        expect(request.url.host, 'generativelanguage.googleapis.com');
+        return http.Response(
+          jsonEncode(<String, dynamic>{
+            'predictions': <Map<String, dynamic>>[
+              <String, dynamic>{'bytesBase64Encoded': 'AQIDBA=='},
+            ],
+          }),
+          200,
+        );
+      });
+
+      final service = AiVisualService(client: client);
+      final uri = await service.generateImage(
+        prompt: AiVisualService.buildDishPrompt('Carbonara'),
+        geminiApiKey: 'test-key',
+      );
+      expect(uri, 'data:image/jpeg;base64,AQIDBA==');
+    });
+
+    test('falls back to zero-key editorial AI image URL without API key', () async {
+      final service = AiVisualService();
+      final uri = await service.generateImage(
+        prompt: AiVisualService.buildDishPrompt('Lemon Tart'),
+      );
+      expect(uri, startsWith('https://image.pollinations.ai/prompt/'));
+    });
+
+    test('checked grocery items move into Pantry and unlock Ready-to-Cook recipes', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final store = CookbookStore();
+      await store.load();
+
+      // Add Fresh sage to Groceries, check it off at the store, then move to Pantry
+      store.addCustomGroceryItem('Fresh sage', aisle: Aisle.produce);
+      final sageItem = store.groceries.firstWhere((g) => g.canonicalKey == 'fresh sage');
+      store.toggleGroceryChecked(sageItem.id);
+      final moved = store.moveCheckedGroceriesToPantry();
+
+      expect(moved, 1);
+      expect(store.readyRecipeIds, contains('brown-butter-sage-gnocchi'));
+
+      // Flagging a pantry item low auto-queues it into Groceries
+      store.togglePantryLowStock('butter');
+      expect(
+        store.groceries.any((g) => g.canonicalKey == 'butter' && !g.checked),
+        isTrue,
+      );
     });
   });
 }

@@ -22,8 +22,10 @@ class _AppShellState extends State<AppShell> {
 
   void _openSettingsSheet() {
     final c = HeirloomColors.of(context);
+    final apiKeyCtrl = TextEditingController(text: widget.store.geminiApiKey);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: c.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -35,7 +37,12 @@ class _AppShellState extends State<AppShell> {
             final colors = HeirloomColors.of(ctx);
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  MediaQuery.of(ctx).viewInsets.bottom + 24,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +102,48 @@ class _AppShellState extends State<AppShell> {
                       onSelectionChanged: (s) => widget.store.setThemeMode(s.first),
                     ),
                     const SizedBox(height: 16),
+                    Text(
+                      'AI VISUALS (OPTIONAL GEMINI / IMAGEN KEY)',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.9,
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: TextField(
+                            controller: apiKeyCtrl,
+                            obscureText: true,
+                            decoration: const InputDecoration(
+                              hintText: 'Leave blank for free zero-key mode',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: () async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            await widget.store.setGeminiApiKey(apiKeyCtrl.text);
+                            if (!mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  widget.store.geminiApiKey.isEmpty
+                                      ? 'Switched to zero-key AI visuals'
+                                      : 'Saved Gemini/Imagen key locally on device',
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Text('Save'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     OutlinedButton.icon(
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);

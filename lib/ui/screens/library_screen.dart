@@ -8,6 +8,7 @@ import '../widgets/recipe_plate_art.dart';
 import 'cook_mode_screen.dart';
 import 'discover_online_screen.dart';
 import 'recipe_detail_screen.dart';
+import 'recipe_editor_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({
@@ -35,16 +36,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   List<Recipe> _filteredRecipes() {
     final query = _searchCtrl.text.trim().toLowerCase();
+    final readyIds = widget.store.readyRecipeIds;
     return widget.store.recipes.where((r) {
       if (_selectedCategory == 'Saved' && !r.bookmarked) return false;
+      if (_selectedCategory == 'Ready Now' && !readyIds.contains(r.id)) {
+        return false;
+      }
       if (_selectedCategory != 'All' &&
           _selectedCategory != 'Saved' &&
-          r.category != _selectedCategory) {
+          _selectedCategory != 'Ready Now' &&
+          !r.effectiveTags.contains(_selectedCategory)) {
         return false;
       }
       if (query.isEmpty) return true;
       if (r.title.toLowerCase().contains(query)) return true;
-      if (r.category.toLowerCase().contains(query)) return true;
+      if (r.effectiveTags.any((t) => t.toLowerCase().contains(query))) {
+        return true;
+      }
       return r.ingredients.any((i) => i.name.toLowerCase().contains(query));
     }).toList();
   }
@@ -65,6 +73,72 @@ class _LibraryScreenState extends State<LibraryScreen> {
       MaterialPageRoute<void>(
         builder: (_) => CookModeScreen(recipe: recipe),
       ),
+    );
+  }
+
+  Future<void> _showAddMenu() async {
+    final c = HeirloomColors.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: c.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text('Add Recipe', style: MirepoixTheme.display(ctx, size: 21)),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.edit_note_rounded, color: c.terracotta),
+                  title: const Text('Write Manually (with AI Visuals)'),
+                  subtitle: const Text('Custom title, tags, ingredients, steps & AI photos'),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RecipeEditorScreen(store: widget.store),
+                      ),
+                    );
+                  },
+                ),
+                Divider(height: 1, color: c.border),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.public, color: c.terracotta),
+                  title: const Text('Search Online or Paste URL'),
+                  subtitle: const Text('Discover recipes or scrape any blog URL offline'),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DiscoverOnlineScreen(store: widget.store),
+                      ),
+                    );
+                  },
+                ),
+                Divider(height: 1, color: c.border),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.code_rounded, color: c.inkMuted),
+                  title: const Text('Paste Mealie JSON or Plain Text'),
+                  subtitle: const Text('Instant offline import from Mealie or notes'),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _showImportSheet();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -191,7 +265,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     width: 38,
                     height: 38,
                     child: FilledButton(
-                      onPressed: _showImportSheet,
+                      onPressed: _showAddMenu,
                       style: FilledButton.styleFrom(
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(38, 38),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirepoix/main.dart';
 import 'package:mirepoix/state/cookbook_store.dart';
+import 'package:mirepoix/ui/screens/pantry_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -56,9 +57,14 @@ void main() {
     expect(find.text('ALMOST THERE · COMPLETE THE LIST'), findsOneWidget);
 
     // 5. Tap "+ Add fresh sage to Groceries" to complete missing ingredient
+    final pantryList = find.descendant(
+      of: find.byType(PantryScreen),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.scrollUntilVisible(
       find.text('+ Add fresh sage to Groceries'),
       200,
+      scrollable: pantryList,
     );
     await tester.tap(find.text('+ Add fresh sage to Groceries'));
     await tester.pumpAndSettle();

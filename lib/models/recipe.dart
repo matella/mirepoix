@@ -145,6 +145,52 @@ String inferStepMotif(String text) {
   return 'plate';
 }
 
+class PantryStockItem {
+  const PantryStockItem({
+    required this.name,
+    required this.canonicalKey,
+    this.aisle = Aisle.pantry,
+    this.lowStock = false,
+  });
+
+  final String name;
+  final String canonicalKey;
+  final Aisle aisle;
+  final bool lowStock;
+
+  PantryStockItem copyWith({
+    String? name,
+    Aisle? aisle,
+    bool? lowStock,
+  }) {
+    return PantryStockItem(
+      name: name ?? this.name,
+      canonicalKey: canonicalKey,
+      aisle: aisle ?? this.aisle,
+      lowStock: lowStock ?? this.lowStock,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'name': name,
+        'canonicalKey': canonicalKey,
+        'aisle': aisle.name,
+        'lowStock': lowStock,
+      };
+
+  factory PantryStockItem.fromJson(Map<String, dynamic> json) {
+    final name = (json['name'] as String? ?? '').trim();
+    return PantryStockItem(
+      name: name,
+      canonicalKey: (json['canonicalKey'] as String? ??
+              normalizeIngredientKey(name))
+          .trim(),
+      aisle: Aisle.fromString(json['aisle'] as String?),
+      lowStock: json['lowStock'] == true,
+    );
+  }
+}
+
 class Recipe {
   const Recipe({
     required this.id,
@@ -155,6 +201,7 @@ class Recipe {
     required this.baseServings,
     required this.ingredients,
     required this.steps,
+    this.tags = const <String>[],
     this.notes = '',
     this.sourceUrl = '',
     this.imageUrl = '',
@@ -171,6 +218,7 @@ class Recipe {
   final int baseServings;
   final List<IngredientItem> ingredients;
   final List<RecipeStep> steps;
+  final List<String> tags;
   final String notes;
   final String sourceUrl;
   final String imageUrl;
@@ -179,6 +227,19 @@ class Recipe {
   final String motif;
 
   int get totalMinutes => prepMinutes + cookMinutes;
+
+  /// All effective tags including category and automatic smart badges.
+  Set<String> get effectiveTags {
+    final set = <String>{
+      if (category.trim().isNotEmpty) category.trim(),
+      ...tags.map((t) => t.trim()).where((t) => t.isNotEmpty),
+    };
+    if (totalMinutes <= 25) set.add('Quick ≤ 25m');
+    if (ingredients.where((i) => !i.isStaple).length <= 4) {
+      set.add('Minimal');
+    }
+    return set;
+  }
 
   String get formattedDuration {
     final total = totalMinutes;
@@ -196,6 +257,7 @@ class Recipe {
     int? baseServings,
     List<IngredientItem>? ingredients,
     List<RecipeStep>? steps,
+    List<String>? tags,
     String? notes,
     String? sourceUrl,
     String? imageUrl,
@@ -212,6 +274,7 @@ class Recipe {
       baseServings: baseServings ?? this.baseServings,
       ingredients: ingredients ?? this.ingredients,
       steps: steps ?? this.steps,
+      tags: tags ?? this.tags,
       notes: notes ?? this.notes,
       sourceUrl: sourceUrl ?? this.sourceUrl,
       imageUrl: imageUrl ?? this.imageUrl,
@@ -230,6 +293,7 @@ class Recipe {
         'baseServings': baseServings,
         'ingredients': ingredients.map((e) => e.toJson()).toList(),
         'steps': steps.map((e) => e.toJson()).toList(),
+        'tags': tags,
         'notes': notes,
         'sourceUrl': sourceUrl,
         'imageUrl': imageUrl,
@@ -239,10 +303,16 @@ class Recipe {
       };
 
   factory Recipe.fromJson(Map<String, dynamic> json) {
+    final cat = (json['category'] as String? ?? 'Weeknight').trim();
+    final rawTags = (json['tags'] as List<dynamic>? ?? const <dynamic>[])
+        .whereType<String>()
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
     return Recipe(
       id: json['id'] as String? ?? DateTime.now().microsecondsSinceEpoch.toString(),
       title: (json['title'] as String? ?? 'Untitled Recipe').trim(),
-      category: (json['category'] as String? ?? 'Weeknight').trim(),
+      category: cat,
       prepMinutes: (json['prepMinutes'] as num?)?.toInt() ?? 10,
       cookMinutes: (json['cookMinutes'] as num?)?.toInt() ?? 20,
       baseServings: ((json['baseServings'] as num?)?.toInt() ?? 4).clamp(1, 32),
@@ -254,6 +324,7 @@ class Recipe {
           .whereType<Map<String, dynamic>>()
           .map(RecipeStep.fromJson)
           .toList(),
+      tags: rawTags.isEmpty ? <String>[cat] : rawTags,
       notes: (json['notes'] as String? ?? '').trim(),
       sourceUrl: (json['sourceUrl'] as String? ?? '').trim(),
       imageUrl: (json['imageUrl'] as String? ?? '').trim(),

@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/recipe_plate_art.dart';
 import '../widgets/step_visual_art.dart';
 import 'cook_mode_screen.dart';
+import 'recipe_editor_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
@@ -51,6 +52,20 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           appBar: AppBar(
             actions: <Widget>[
               IconButton(
+                tooltip: 'Edit recipe, tags & AI visuals',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => RecipeEditorScreen(
+                        store: widget.store,
+                        existing: recipe,
+                      ),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.edit_outlined, size: 20, color: c.inkMuted),
+              ),
+              IconButton(
                 tooltip: 'Set as Tonight\'s Plan',
                 onPressed: () {
                   widget.store.setTonightRecipe(recipe.id);
@@ -92,23 +107,27 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
               const SizedBox(height: 18),
               Wrap(
-                children: <Widget>[
-                  Container(
+                spacing: 6,
+                runSpacing: 6,
+                children: recipe.effectiveTags.map((tag) {
+                  final isSmart = tag == 'Quick ≤ 25m' || tag == 'Minimal';
+                  return Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: c.sageSoft,
+                      color: isSmart ? c.surfaceLow : c.sageSoft,
                       borderRadius: BorderRadius.circular(6),
+                      border: isSmart ? Border.all(color: c.border) : null,
                     ),
                     child: Text(
-                      recipe.category,
+                      tag,
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: c.sage,
+                        color: isSmart ? c.inkMuted : c.sage,
                       ),
                     ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 10),
               Text(

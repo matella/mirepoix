@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/seed_recipes.dart';
 import '../domain/grocery_merger.dart';
 import '../domain/pantry_matcher.dart';
+import '../domain/recipe_importer.dart';
 import '../models/recipe.dart';
 
 /// Offline-first local state store persisted in SharedPreferences.
@@ -13,12 +14,13 @@ class CookbookStore extends ChangeNotifier {
   CookbookStore([this._prefs]);
 
   static const String _storageKey = 'mirepoix_cookbook_state_v1';
+  static const String _apiKeyPref = 'mirepoix_gemini_api_key';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
 
   List<Recipe> _recipes = buildSeedRecipes();
-  List<String> _pantryItems = List<String>.from(kDefaultPantryItems);
+  List<PantryStockItem> _pantryStock = List<PantryStockItem>.from(kDefaultPantryStock);
   List<GroceryItem> _groceries = <GroceryItem>[];
   Map<String, String> _mealPlan = <String, String>{
     'Mon': 'roasted-tomato-burrata-rigatoni',
@@ -27,13 +29,16 @@ class CookbookStore extends ChangeNotifier {
   };
   String _tonightRecipeId = 'roasted-tomato-burrata-rigatoni';
   ThemeMode _themeMode = ThemeMode.system;
+  String _geminiApiKey = '';
 
   bool get loaded => _loaded;
   List<Recipe> get recipes => List<Recipe>.unmodifiable(_recipes);
-  List<String> get pantryItems => List<String>.unmodifiable(_pantryItems);
+  List<PantryStockItem> get pantryStock => List<PantryStockItem>.unmodifiable(_pantryStock);
+  List<String> get pantryItems => _pantryStock.map((p) => p.name).toList();
   List<GroceryItem> get groceries => List<GroceryItem>.unmodifiable(_groceries);
   Map<String, String> get mealPlan => Map<String, String>.unmodifiable(_mealPlan);
   ThemeMode get themeMode => _themeMode;
+  String get geminiApiKey => _geminiApiKey;
 
   int get uncheckedGroceryCount => _groceries.where((g) => !g.checked).length;
 
@@ -48,21 +53,40 @@ class CookbookStore extends ChangeNotifier {
   Recipe? get tonightRecipe =>
       recipeById(_tonightRecipeId) ?? (_recipes.isNotEmpty ? _recipes.first : null);
 
+  /// Smart collections + user tags for easy one-tap library filtering.
   List<String> get categories {
-    final set = <String>{'All', 'Saved'};
+    final set = <String>{'All', 'Ready Now', 'Quick ≤ 25m', 'Saved'};
     for (final r in _recipes) {
-      if (r.category.trim().isNotEmpty) set.add(r.category.trim());
+      for (final tag in r.effectiveTags) {
+        set.add(tag);
+      }
     }
     return set.toList();
   }
 
   List<PantryMatchResult> get pantryMatches => PantryMatcher.matchRecipes(
         recipes: _recipes,
-        pantryItems: _pantryItems,
+        pantryItems: pantryItems,
       );
+
+  Set<String> get readyRecipeIds => pantryMatches
+      .where((m) => m.isReadyNow)
+      .map((m) => m.recipe.id)
+      .toSet();
+
+  Map<Aisle, List<PantryStockItem>> get pantryGroupedByAisle {
+    final map = <Aisle, List<PantryStockItem>>{};
+    for (final aisle in Aisle.values) {
+      final group = _pantryStock.where((i) => i.aisle == aisle).toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      if (group.isNotEmpty) map[aisle] = group;
+    }
+    return map;
+  }
 
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
+    _geminiApiKey = _prefs!.getString(_apiKeyPref) ?? '';
     final raw = _prefs!.getString(_storageKey);
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -74,9 +98,26 @@ class CookbookStore extends ChangeNotifier {
               .map(Recipe.fromJson)
               .toList();
         }
-        final rawPantry = json['pantryItems'] as List<dynamic>?;
-        if (rawPantry != null) {
-          _pantryItems = rawPantry.whereType<String>().toList();
+        final rawStock = json['pantryStock'] as List<dynamic>?;
+        if (rawStock != null) {
+          _pantryStock = rawStock
+              .whereType<Map<String, dynamic>>()
+              .map(PantryStockItem.fromJson)
+              .toList();
+        } else {
+          final rawLegacyPantry = json['pantryItems'] as List<dynamic>?;
+          if (rawLegacyPantry != null) {
+            _pantryStock = rawLegacyPantry
+                .whereType<String>()
+                .map(
+                  (name) => PantryStockItem(
+                    name: name,
+                    canonicalKey: normalizeIngredientKey(name),
+                    aisle: RecipeImporter.guessAisle(name),
+                  ),
+                )
+                .toList();
+          }
         }
         final rawGroceries = json['groceries'] as List<dynamic>?;
         if (rawGroceries != null) {
@@ -103,7 +144,6 @@ class CookbookStore extends ChangeNotifier {
         // Keep seeded defaults if persisted blob is corrupted.
       }
     } else {
-      // Seed an initial smart-merged grocery list from the starter plan.
       _groceries = _buildGroceriesFromMealPlan();
     }
     _loaded = true;
@@ -115,7 +155,7 @@ class CookbookStore extends ChangeNotifier {
     if (prefs == null) return;
     final payload = jsonEncode(<String, dynamic>{
       'recipes': _recipes.map((r) => r.toJson()).toList(),
-      'pantryItems': _pantryItems,
+      'pantryStock': _pantryStock.map((p) => p.toJson()).toList(),
       'groceries': _groceries.map((g) => g.toJson()).toList(),
       'mealPlan': _mealPlan,
       'tonightRecipeId': _tonightRecipeId,
@@ -131,6 +171,18 @@ class CookbookStore extends ChangeNotifier {
     _persist();
   }
 
+  Future<void> setGeminiApiKey(String apiKey) async {
+    _geminiApiKey = apiKey.trim();
+    notifyListeners();
+    if (_prefs != null) {
+      if (_geminiApiKey.isEmpty) {
+        await _prefs!.remove(_apiKeyPref);
+      } else {
+        await _prefs!.setString(_apiKeyPref, _geminiApiKey);
+      }
+    }
+  }
+
   void toggleBookmark(String recipeId) {
     _recipes = _recipes
         .map((r) => r.id == recipeId ? r.copyWith(bookmarked: !r.bookmarked) : r)
@@ -141,6 +193,17 @@ class CookbookStore extends ChangeNotifier {
 
   void addRecipe(Recipe recipe) {
     _recipes = <Recipe>[recipe, ..._recipes];
+    notifyListeners();
+    _persist();
+  }
+
+  void updateRecipe(Recipe updated) {
+    final exists = _recipes.any((r) => r.id == updated.id);
+    if (exists) {
+      _recipes = _recipes.map((r) => r.id == updated.id ? updated : r).toList();
+    } else {
+      _recipes = <Recipe>[updated, ..._recipes];
+    }
     notifyListeners();
     _persist();
   }
@@ -249,26 +312,114 @@ class CookbookStore extends ChangeNotifier {
     _persist();
   }
 
-  void togglePantryItem(String item) {
+  /// Moves all checked (purchased) grocery items directly into Pantry stock
+  /// and removes them from the shopping list — closing the Shop -> Cook loop.
+  int moveCheckedGroceriesToPantry() {
+    final bought = _groceries.where((g) => g.checked).toList();
+    if (bought.isEmpty) return 0;
+
+    final updatedStock = List<PantryStockItem>.from(_pantryStock);
+    for (final item in bought) {
+      final idx = updatedStock.indexWhere((p) => p.canonicalKey == item.canonicalKey);
+      if (idx >= 0) {
+        updatedStock[idx] = updatedStock[idx].copyWith(lowStock: false);
+      } else {
+        updatedStock.insert(
+          0,
+          PantryStockItem(
+            name: item.name,
+            canonicalKey: item.canonicalKey,
+            aisle: item.aisle,
+            lowStock: false,
+          ),
+        );
+      }
+    }
+
+    _pantryStock = updatedStock;
+    _groceries = _groceries.where((g) => !g.checked).toList();
+    notifyListeners();
+    _persist();
+    return bought.length;
+  }
+
+  void togglePantryItem(String item, {Aisle? aisle}) {
     final key = normalizeIngredientKey(item);
-    final idx = _pantryItems.indexWhere((p) => normalizeIngredientKey(p) == key);
+    final idx = _pantryStock.indexWhere((p) => p.canonicalKey == key);
     if (idx >= 0) {
-      _pantryItems = List<String>.from(_pantryItems)..removeAt(idx);
+      _pantryStock = List<PantryStockItem>.from(_pantryStock)..removeAt(idx);
     } else {
-      _pantryItems = <String>[..._pantryItems, item.trim()];
+      _pantryStock = <PantryStockItem>[
+        PantryStockItem(
+          name: item.trim(),
+          canonicalKey: key,
+          aisle: aisle ?? RecipeImporter.guessAisle(item),
+        ),
+        ..._pantryStock,
+      ];
     }
     notifyListeners();
     _persist();
   }
 
-  void addPantryItem(String item) {
+  void addPantryItem(String item, {Aisle? aisle}) {
     final trimmed = item.trim();
     if (trimmed.isEmpty) return;
     final key = normalizeIngredientKey(trimmed);
-    if (_pantryItems.any((p) => normalizeIngredientKey(p) == key)) return;
-    _pantryItems = <String>[trimmed, ..._pantryItems];
+    if (_pantryStock.any((p) => p.canonicalKey == key)) return;
+    _pantryStock = <PantryStockItem>[
+      PantryStockItem(
+        name: trimmed,
+        canonicalKey: key,
+        aisle: aisle ?? RecipeImporter.guessAisle(trimmed),
+      ),
+      ..._pantryStock,
+    ];
     notifyListeners();
     _persist();
+  }
+
+  void togglePantryLowStock(String canonicalKey) {
+    final idx = _pantryStock.indexWhere((p) => p.canonicalKey == canonicalKey);
+    if (idx < 0) return;
+    final current = _pantryStock[idx];
+    final nextLow = !current.lowStock;
+    _pantryStock = List<PantryStockItem>.from(_pantryStock)
+      ..[idx] = current.copyWith(lowStock: nextLow);
+
+    if (nextLow) {
+      // Automatically queue running-low item into Groceries!
+      _groceries = GroceryMerger.mergeIngredients(
+        existing: _groceries,
+        additions: <IngredientItem>[
+          IngredientItem(
+            name: current.name,
+            canonicalKey: current.canonicalKey,
+            aisle: current.aisle,
+          ),
+        ],
+        sourceLabel: 'Restock pantry',
+      );
+    }
+    notifyListeners();
+    _persist();
+  }
+
+  int restockBasicStaples() {
+    var added = 0;
+    final updated = List<PantryStockItem>.from(_pantryStock);
+    for (final staple in kKitchenStaplesPack) {
+      if (!updated.any((p) => p.canonicalKey == staple.canonicalKey)) {
+        updated.add(staple);
+        added++;
+      }
+    }
+    if (added > 0) {
+      _pantryStock = updated;
+      notifyListeners();
+      _persist();
+    }
+    return added;
   }
 
   String exportBackupJson() {
@@ -276,7 +427,7 @@ class CookbookStore extends ChangeNotifier {
       'app': 'Mirepoix',
       'exportedAt': DateTime.now().toIso8601String(),
       'recipes': _recipes.map((r) => r.toJson()).toList(),
-      'pantryItems': _pantryItems,
+      'pantryStock': _pantryStock.map((p) => p.toJson()).toList(),
     });
   }
 }

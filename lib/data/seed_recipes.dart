@@ -1,18 +1,34 @@
 import '../models/recipe.dart';
 
-/// Curated offline starter cookbook so Mirepoix feels rich and immediately
-/// cookable on first launch.
+const List<String> kPresetTags = <String>[
+  'Weeknight',
+  'Pasta',
+  'Vegetarian',
+  'Quick ≤ 25m',
+  'Comfort',
+  'Sourdough',
+  'Desserts',
+  'High-Protein',
+  'One-Pot',
+  'Italian',
+  'Japanese',
+];
+
+/// Curated offline starter cookbook with rich editorial photography (gracefully
+/// falling back to ceramic plate illustrations offline) and multi-tags.
 List<Recipe> buildSeedRecipes() => <Recipe>[
       const Recipe(
         id: 'brown-butter-sage-gnocchi',
         title: 'Brown Butter Sage Gnocchi',
         category: 'Weeknight',
+        tags: <String>['Weeknight', 'Pasta', 'Vegetarian', 'Italian'],
         prepMinutes: 10,
         cookMinutes: 15,
         baseServings: 4,
         bookmarked: true,
         accentHex: 0xFFD9C3A8,
         motif: 'gnocchi',
+        imageUrl: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
         notes: 'Use a wide stainless or light-bottom skillet so you can judge the hazelnut brown color of the butter.',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Potato gnocchi', canonicalKey: 'potato gnocchi', quantity: 500, unit: 'g', aisle: Aisle.pantry),
@@ -50,12 +66,14 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'cacio-e-pepe',
         title: 'Cacio e Pepe',
         category: 'Pasta',
+        tags: <String>['Pasta', 'Weeknight', 'Vegetarian', 'Italian'],
         prepMinutes: 5,
         cookMinutes: 10,
         baseServings: 2,
         bookmarked: true,
         accentHex: 0xFFE3D7C3,
         motif: 'pasta',
+        imageUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80',
         notes: 'Keep the pan off direct flame when emulsifying the cheese so it turns silky instead of clumping.',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Tonnarelli or spaghetti', canonicalKey: 'pasta', quantity: 250, unit: 'g', aisle: Aisle.pantry),
@@ -92,12 +110,14 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'roasted-tomato-burrata-rigatoni',
         title: 'Roasted Tomato & Burrata Rigatoni',
         category: 'Pasta',
+        tags: <String>['Pasta', 'Comfort', 'Vegetarian', 'Italian'],
         prepMinutes: 10,
         cookMinutes: 25,
         baseServings: 4,
         bookmarked: false,
         accentHex: 0xFFE3B8A6,
         motif: 'tomato',
+        imageUrl: 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?auto=format&fit=crop&w=900&q=80',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Rigatoni', canonicalKey: 'rigatoni', quantity: 400, unit: 'g', aisle: Aisle.pantry),
           IngredientItem(name: 'Cherry tomatoes', canonicalKey: 'cherry tomato', quantity: 500, unit: 'g', aisle: Aisle.produce),
@@ -135,11 +155,13 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'miso-glazed-aubergine',
         title: 'Miso Glazed Aubergine',
         category: 'Weeknight',
+        tags: <String>['Weeknight', 'Vegetarian', 'Japanese'],
         prepMinutes: 10,
         cookMinutes: 25,
         baseServings: 2,
         accentHex: 0xFFCDB9C4,
         motif: 'aubergine',
+        imageUrl: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Aubergine', canonicalKey: 'aubergine', quantity: 2, unit: 'pcs', aisle: Aisle.produce),
           IngredientItem(name: 'White miso paste', canonicalKey: 'miso', quantity: 3, unit: 'tbsp', aisle: Aisle.pantry),
@@ -170,11 +192,13 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'country-sourdough-boule',
         title: 'Country Sourdough Boule',
         category: 'Sourdough',
+        tags: <String>['Sourdough', 'Comfort', 'Vegetarian'],
         prepMinutes: 30,
         cookMinutes: 45,
         baseServings: 1,
         accentHex: 0xFFD8C2A2,
         motif: 'bread',
+        imageUrl: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=900&q=80',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Bread flour', canonicalKey: 'flour', quantity: 450, unit: 'g', aisle: Aisle.pantry),
           IngredientItem(name: 'Whole wheat flour', canonicalKey: 'whole wheat flour', quantity: 50, unit: 'g', aisle: Aisle.pantry),
@@ -203,11 +227,13 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'lemon-ricotta-tart',
         title: 'Lemon Ricotta Tart',
         category: 'Desserts',
+        tags: <String>['Desserts', 'Italian', 'Vegetarian'],
         prepMinutes: 15,
         cookMinutes: 35,
         baseServings: 8,
         accentHex: 0xFFEAD9A4,
         motif: 'tart',
+        imageUrl: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=900&q=80',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Whole milk ricotta', canonicalKey: 'ricotta', quantity: 450, unit: 'g', aisle: Aisle.dairy),
           IngredientItem(name: 'Eggs', canonicalKey: 'egg', quantity: 3, unit: 'pcs', aisle: Aisle.dairy),
@@ -235,11 +261,13 @@ List<Recipe> buildSeedRecipes() => <Recipe>[
         id: 'garlic-butter-scrambled-eggs',
         title: 'Soft Herb & Parmigiano Omelette',
         category: 'Weeknight',
+        tags: <String>['Weeknight', 'High-Protein', 'Vegetarian', 'One-Pot'],
         prepMinutes: 5,
         cookMinutes: 5,
         baseServings: 2,
         accentHex: 0xFFE6D5A9,
         motif: 'eggs',
+        imageUrl: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
         ingredients: <IngredientItem>[
           IngredientItem(name: 'Eggs', canonicalKey: 'egg', quantity: 4, unit: 'pcs', aisle: Aisle.dairy),
           IngredientItem(name: 'Unsalted butter', canonicalKey: 'butter', quantity: 25, unit: 'g', aisle: Aisle.dairy),
@@ -276,6 +304,29 @@ const List<String> kDefaultPantryItems = <String>[
   'Cherry tomatoes',
   'Garlic',
   'Lemon',
+];
+
+const List<PantryStockItem> kDefaultPantryStock = <PantryStockItem>[
+  PantryStockItem(name: 'Butter', canonicalKey: 'butter', aisle: Aisle.dairy),
+  PantryStockItem(name: 'Eggs', canonicalKey: 'egg', aisle: Aisle.dairy),
+  PantryStockItem(name: 'Parmigiano', canonicalKey: 'parmigiano', aisle: Aisle.dairy),
+  PantryStockItem(name: 'Cherry tomatoes', canonicalKey: 'cherry tomato', aisle: Aisle.produce),
+  PantryStockItem(name: 'Garlic', canonicalKey: 'garlic', aisle: Aisle.produce),
+  PantryStockItem(name: 'Lemon', canonicalKey: 'lemon', aisle: Aisle.produce),
+  PantryStockItem(name: 'Potato gnocchi', canonicalKey: 'potato gnocchi', aisle: Aisle.pantry),
+  PantryStockItem(name: 'Pasta', canonicalKey: 'pasta', aisle: Aisle.pantry),
+];
+
+const List<PantryStockItem> kKitchenStaplesPack = <PantryStockItem>[
+  PantryStockItem(name: 'Olive oil', canonicalKey: 'olive oil', aisle: Aisle.pantry),
+  PantryStockItem(name: 'Butter', canonicalKey: 'butter', aisle: Aisle.dairy),
+  PantryStockItem(name: 'Eggs', canonicalKey: 'egg', aisle: Aisle.dairy),
+  PantryStockItem(name: 'Garlic', canonicalKey: 'garlic', aisle: Aisle.produce),
+  PantryStockItem(name: 'Onions', canonicalKey: 'onion', aisle: Aisle.produce),
+  PantryStockItem(name: 'Lemon', canonicalKey: 'lemon', aisle: Aisle.produce),
+  PantryStockItem(name: 'Pasta', canonicalKey: 'pasta', aisle: Aisle.pantry),
+  PantryStockItem(name: 'Bread flour', canonicalKey: 'flour', aisle: Aisle.pantry),
+  PantryStockItem(name: 'Caster sugar', canonicalKey: 'sugar', aisle: Aisle.pantry),
 ];
 
 const List<String> kWeekDays = <String>[
