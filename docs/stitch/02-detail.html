@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Brown Butter Sage Gnocchi — Mirepoix</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#a43c21", "on-tertiary-fixed-variant": "#004e5c", "surface-container-highest": "#e6e2dc",
+            "on-error-container": "#93000a", "secondary-fixed": "#bceece", "tertiary-fixed": "#acecff",
+            "primary-fixed-dim": "#ffb4a2", "error": "#ba1a1a", "secondary": "#3a684f", "inverse-surface": "#31302d",
+            "primary-fixed": "#ffdad2", "surface": "#fdf9f3", "outline-variant": "#dec0b9", "outline": "#8b716b",
+            "tertiary": "#005e6e", "on-secondary": "#ffffff", "on-tertiary-container": "#d8f6ff",
+            "on-primary-container": "#ffece8", "on-tertiary-fixed": "#001f26", "on-surface-variant": "#57423d",
+            "on-background": "#1c1c18", "on-surface": "#1c1c18", "surface-container": "#f1ede7",
+            "on-secondary-fixed-variant": "#214f38", "inverse-primary": "#ffb4a2", "on-secondary-fixed": "#002112",
+            "surface-variant": "#e6e2dc", "on-secondary-container": "#3e6c53", "on-primary-fixed-variant": "#84250b",
+            "primary-container": "#b84a2e", "on-error": "#ffffff", "surface-container-lowest": "#ffffff",
+            "secondary-container": "#b9ebcc", "tertiary-fixed-dim": "#7cd3ea", "background": "#fdf9f3",
+            "surface-dim": "#dddad4", "primary": "#973319", "surface-container-high": "#ebe8e2",
+            "tertiary-container": "#00788d", "on-primary": "#ffffff", "surface-bright": "#fdf9f3",
+            "inverse-on-surface": "#f4f0ea", "secondary-fixed-dim": "#a0d2b3", "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff", "surface-container-low": "#f7f3ed", "on-primary-fixed": "#3c0700"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "space-xl": "2rem", "gutter": "1rem", "space-md": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.25rem" },
+          "fontFamily": { "label-sm": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-lg": ["Inter"], "headline-lg": ["Playfair Display"], "body-lg": ["Inter"], "display-lg": ["Playfair Display"], "headline-sm": ["Playfair Display"], "label-md": ["Inter"], "display-lg-mobile": ["Playfair Display"], "headline-md": ["Playfair Display"] },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+</script>
+<style>.tabular-nums{font-variant-numeric:tabular-nums}body{min-height:max(884px,100dvh)}</style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col">
+<header class="sticky top-0 z-30 bg-background/95">
+<div class="max-w-md mx-auto px-margin h-14 flex items-center justify-between">
+<button aria-label="Go back" class="w-10 h-10 -ml-2 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button>
+<div class="flex items-center gap-1 -mr-2">
+<button aria-label="Bookmark recipe" class="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container" id="bookmark-btn" type="button"><span class="material-symbols-outlined text-[22px]" id="bookmark-icon">bookmark_border</span></button>
+<button aria-label="Edit recipe" class="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[22px]">edit</span></button>
+</div></div></header>
+<main class="flex-1 w-full max-w-md mx-auto px-margin pb-28 space-y-space-lg">
+<section><div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-outline-variant bg-surface-container">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBX5o4g83U0upaoR_bpfigjGzOmH3LPOSo8LLpgD1qXwVfD0MgMNnSfR1hoiGxPOH8mgyKz6o5FMEUdH9a09elXN-1L1xf17tGY014nTN9joe2-2-jmmglkFafdc6zhxiFp2slABgsFLnMs92doDUx0mRkVI2BPasfw68W0Ex54bY17_rBJ46KvsJ3sE9cj1d98JJmaD_twRX0GU7WFx2mWVpN3q_-mHsDamg722xrV0Irp0QVDMxcvJMZjQ2aoEA"/>
+</div></section>
+<section class="space-y-space-md">
+<div class="space-y-space-sm">
+<span class="inline-block px-2.5 py-1 rounded-lg bg-secondary-container/45 text-secondary font-label-sm text-label-sm">Weeknight</span>
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface">Brown Butter Sage Gnocchi</h1>
+</div>
+<div class="grid grid-cols-3 border-y border-outline-variant py-space-sm">
+<div class="flex flex-col justify-center pr-space-sm border-r border-outline-variant"><span class="font-label-sm text-label-sm text-on-surface-variant">PREP</span><span class="font-body-md text-body-md text-on-surface font-medium tabular-nums mt-0.5">10m</span></div>
+<div class="flex flex-col justify-center px-space-sm border-r border-outline-variant"><span class="font-label-sm text-label-sm text-on-surface-variant">COOK</span><span class="font-body-md text-body-md text-on-surface font-medium tabular-nums mt-0.5">15m</span></div>
+<div class="flex flex-col justify-center pl-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">SERVES</span>
+<div class="flex items-center justify-between mt-0.5">
+<button class="w-6 h-6 flex items-center justify-center rounded border border-outline-variant text-on-surface font-body-sm" id="servings-dec" type="button">-</button>
+<span class="font-body-md text-body-md text-on-surface font-medium tabular-nums" id="servings-value">4</span>
+<button class="w-6 h-6 flex items-center justify-center rounded border border-outline-variant text-on-surface font-body-sm" id="servings-inc" type="button">+</button>
+</div></div></div></section>
+<section class="space-y-space-sm">
+<div class="flex items-baseline justify-between"><h2 class="font-headline-sm text-headline-sm text-on-surface">Ingredients</h2><button class="font-label-lg text-label-lg text-primary hover:underline" id="add-groceries-btn" type="button">+ Add to Groceries</button></div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant">
+<label class="flex items-center gap-3 px-space-md py-3 cursor-pointer"><input class="ingredient-checkbox w-5 h-5 rounded border border-outline text-primary-container focus:ring-0" type="checkbox"/><span class="ingredient-qty w-20 shrink-0 font-body-md font-medium tabular-nums" data-base="500" data-unit="g">500 g</span><span class="font-body-md">Potato gnocchi</span></label>
+<label class="flex items-center gap-3 px-space-md py-3 cursor-pointer"><input class="ingredient-checkbox w-5 h-5 rounded border border-outline text-primary-container focus:ring-0" type="checkbox"/><span class="ingredient-qty w-20 shrink-0 font-body-md font-medium tabular-nums" data-base="60" data-unit="g">60 g</span><span class="font-body-md">Unsalted butter</span></label>
+<label class="flex items-center gap-3 px-space-md py-3 cursor-pointer"><input class="ingredient-checkbox w-5 h-5 rounded border border-outline text-primary-container focus:ring-0" type="checkbox"/><span class="ingredient-qty w-20 shrink-0 font-body-md font-medium tabular-nums" data-base="12" data-unit="leaves">12 leaves</span><span class="font-body-md">Fresh sage, whole</span></label>
+<label class="flex items-center gap-3 px-space-md py-3 cursor-pointer"><input class="ingredient-checkbox w-5 h-5 rounded border border-outline text-primary-container focus:ring-0" type="checkbox"/><span class="ingredient-qty w-20 shrink-0 font-body-md font-medium tabular-nums" data-base="40" data-unit="g">40 g</span><span class="font-body-md">Parmigiano Reggiano, finely grated</span></label>
+</div></section>
+<section class="space-y-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Method</h2>
+<div class="divide-y divide-outline-variant border-t border-b border-outline-variant">
+<div class="py-space-md flex gap-space-md items-start"><span class="font-headline-md text-headline-md text-primary tabular-nums shrink-0 leading-6">01</span><p class="font-body-lg text-body-lg">Melt the unsalted butter in a wide skillet over medium heat. Swirl gently until the milk solids toast to a deep hazelnut brown and smell nutty, about <button class="timer-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-primary-container text-primary font-label-md tabular-nums" type="button"><span class="material-symbols-outlined text-[14px]">timer</span><span>4 min</span></button>.</p></div>
+<div class="py-space-md flex gap-space-md items-start"><span class="font-headline-md text-headline-md text-primary tabular-nums shrink-0 leading-6">02</span><p class="font-body-lg text-body-lg">Add the whole sage leaves and gnocchi directly to the brown butter. Toss until the sage crisps and the gnocchi are golden on the edges, then fold in the grated Parmigiano Reggiano.</p></div>
+</div></section>
+</main>
+<footer class="fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest border-t border-outline-variant"><div class="max-w-md mx-auto px-margin py-3"><button class="w-full py-3 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-center" type="button">Start Cook Mode</button></div></footer>
+<script>
+let currentServings=4;const sv=document.getElementById('servings-value'),q=document.querySelectorAll('.ingredient-qty');
+function upd(d){const n=currentServings+d;if(n<1||n>16)return;currentServings=n;sv.textContent=n;q.forEach(el=>{const s=(parseFloat(el.dataset.base)*n)/4;el.textContent=`${Number.isInteger(s)?s:s.toFixed(1)} ${el.dataset.unit}`;});}
+document.getElementById('servings-dec').onclick=()=>upd(-1);document.getElementById('servings-inc').onclick=()=>upd(1);
+</script>
+</body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirepoix — Hands-Free Cook Mode</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff", "surface": "#fdf9f3", "surface-container": "#f1ede7",
+            "on-surface-variant": "#57423d", "primary-fixed": "#ffdad2", "outline-variant": "#dec0b9",
+            "on-primary": "#ffffff", "background": "#fdf9f3", "primary-container": "#b84a2e",
+            "on-surface": "#1c1c18", "secondary": "#3a684f", "primary": "#973319"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "space-xs": "0.25rem", "margin": "1.25rem", "space-lg": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-sm": "0.5rem" },
+          "fontFamily": { "body-md": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Playfair Display"], "body-lg": ["Inter"], "headline-lg": ["Playfair Display"], "label-lg": ["Inter"] },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "22px" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+</script>
+<style>.tabular-nums{font-variant-numeric:tabular-nums}body{min-height:max(884px,100dvh)}</style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col justify-between">
+<header class="sticky top-0 z-30 bg-surface">
+<div class="flex items-center justify-between px-margin py-space-md max-w-md mx-auto w-full">
+<button aria-label="Exit Cook Mode" class="flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-on-surface hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[24px]">close</span></button>
+<div class="flex flex-col items-center justify-center">
+<span class="font-label-sm text-label-sm text-on-surface tracking-widest tabular-nums">STEP 02 OF 05</span>
+<div class="flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block"></span><span class="font-label-sm text-label-sm text-secondary">Screen Awake</span></div>
+</div>
+<button class="px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md" id="open-ingredients-btn" type="button">Ingredients</button>
+</div>
+<div class="w-full h-[3px] bg-outline-variant/40"><div class="h-full bg-primary-container" style="width: 40%;"></div></div>
+</header>
+<main class="flex-1 flex items-center justify-center px-margin py-space-lg max-w-md mx-auto w-full">
+<article class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Brown the butter &amp; crisp the sage</h1>
+<p class="font-body-lg text-[20px] leading-[30px] text-on-surface">Melt 60 g unsalted butter in a wide skillet over medium heat until foaming and nutty, about 3 minutes. Add fresh sage leaves and fry until crisp.</p>
+<div class="bg-surface border border-outline-variant rounded-lg px-space-md py-space-sm">
+<p class="font-body-md text-body-md text-on-surface-variant tabular-nums">60 g unsalted butter · 12 fresh sage leaves · pinch flaky salt</p>
+</div>
+<div class="pt-space-xs">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-primary-container text-primary-container font-label-lg tabular-nums" id="inline-timer-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">timer</span><span>Start 03:00 Timer</span>
+</button>
+</div>
+</article>
+</main>
+<footer class="sticky bottom-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-margin pt-space-md pb-space-lg max-w-md mx-auto w-full">
+<div class="flex items-center justify-between pb-space-md border-b border-outline-variant/60">
+<div class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-lg text-on-surface-variant">Pasta Water</span><span class="text-outline-variant">·</span><span class="font-headline-md text-on-surface tabular-nums font-semibold" id="active-timer-display">06:42</span></div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md" id="pause-timer-btn" type="button"><span class="material-symbols-outlined text-[18px]" id="pause-icon">pause</span><span id="pause-label">Pause</span></button>
+</div>
+<div class="grid grid-cols-2 gap-gutter pt-space-md">
+<button class="w-full py-3.5 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg flex items-center justify-center gap-1.5" type="button"><span class="material-symbols-outlined text-[20px]">arrow_back</span><span>Prev</span></button>
+<button class="w-full py-3.5 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg flex items-center justify-center gap-1.5" type="button"><span>Next Step</span><span class="material-symbols-outlined text-[20px]">arrow_forward</span></button>
+</div>
+</footer>
+<script>
+let s=402,r=true;const td=document.getElementById('active-timer-display'),pi=document.getElementById('pause-icon'),pl=document.getElementById('pause-label');
+setInterval(()=>{if(r&&s>0){s--;td.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}},1000);
+document.getElementById('pause-timer-btn').onclick=()=>{r=!r;pi.textContent=r?'pause':'play_arrow';pl.textContent=r?'Pause':'Resume';};
+</script>
+</body></html>

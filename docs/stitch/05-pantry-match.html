@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirepoix — Pantry &amp; What Can I Cook?</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#ffdad2", "background": "#fdf9f3", "surface-container-low": "#f7f3ed",
+            "outline-variant": "#dec0b9", "on-surface": "#1c1c18", "surface-container-lowest": "#ffffff",
+            "surface": "#fdf9f3", "on-surface-variant": "#57423d", "on-primary-container": "#ffece8",
+            "primary-container": "#b84a2e", "surface-container": "#f1ede7", "primary": "#973319",
+            "on-primary": "#ffffff", "secondary": "#3a684f", "on-primary-fixed-variant": "#84250b"
+          },
+          "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+          "spacing": { "space-sm": "0.5rem", "margin": "1.25rem", "space-md": "1rem", "space-xs": "0.25rem", "gutter": "1rem", "space-lg": "1.5rem" },
+          "fontFamily": { "display-lg-mobile": ["Playfair Display"], "body-sm": ["Inter"], "headline-sm": ["Playfair Display"], "label-md": ["Inter"], "label-lg": ["Inter"], "body-md": ["Inter"], "label-sm": ["Inter"] },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+</script>
+<style>.tabular-nums{font-variant-numeric:tabular-nums}.material-symbols-outlined{font-size:20px;line-height:1}body{min-height:max(884px,100dvh)}</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<div class="max-w-[390px] mx-auto min-h-screen bg-surface pb-24">
+<header class="px-margin pt-space-lg pb-space-md flex items-center justify-between">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface">Pantry</h1>
+<button class="inline-flex items-center gap-1.5 bg-primary-container text-on-primary-container font-label-lg text-label-lg px-space-md py-space-sm rounded-lg" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>Add stock</span></button>
+</header>
+<main class="px-margin space-y-space-lg">
+<section>
+<div class="flex items-center justify-between mb-space-sm"><h2 class="font-label-sm text-on-surface-variant tracking-wider">ON HAND TODAY</h2><span class="font-body-sm text-on-surface-variant tabular-nums">20 items</span></div>
+<div class="flex flex-wrap gap-space-sm" id="ingredient-strip">
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Gnocchi</button>
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Butter</button>
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Eggs</button>
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Parmigiano</button>
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Cherry tomatoes</button>
+<button class="ingredient-chip px-3 py-1.5 rounded-lg border border-on-surface bg-on-surface text-surface-container-lowest font-label-md" data-active="true" type="button">Garlic</button>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md" type="button">+ 14 staples</button>
+</div>
+</section>
+<section>
+<div class="flex items-center gap-2 mb-space-sm"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span><h2 class="font-label-sm text-on-surface-variant tracking-wider">READY TO COOK NOW</h2></div>
+<article class="bg-surface-container-lowest border border-outline-variant border-l-4 border-l-secondary rounded-xl p-space-md flex items-center gap-space-md">
+<img class="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUBAibqExjVbWFK-amLqo852wkKHf4mml3V5a013XvbrYGKs9mWAejfSuK69rIX2EGvHV4C5P7hoYTF1GUf0POIQRXEOh-e6UMN48C6YwRWm3PV7JmrIoho-4jWaoEc9JMgBAXQBaTxIbNCuzVSnFAdx-CGr2clsxHHzLLlmUd53iIOsPwibrvzjmY0eXtr9V3H4vii9d2tc1FcrAmF0CRwVIuZPBWguQNEyqp5QgpB2p3oc26heDYpvPtNzTz8w"/>
+<div class="min-w-0 flex-1"><h3 class="font-headline-sm text-headline-sm text-on-surface truncate">Cacio e Pepe</h3><p class="font-body-sm text-secondary tabular-nums mt-0.5">15 min · All 4 ingredients on hand</p></div>
+<a class="font-label-lg text-primary-container shrink-0 pl-space-sm" href="#cook">Cook</a>
+</article>
+</section>
+<section class="space-y-space-md">
+<h2 class="font-label-sm text-on-surface-variant tracking-wider">ALMOST THERE · COMPLETE THE LIST</h2>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md">
+<div class="flex items-start gap-space-md">
+<img class="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCydDknOuknJZUFGb2KlxqHFm_OTvEX6OJ0O9Ue4ouzg1mJHdil3E3i6K4K56J2PDzlmY9FphWV_9DJ0PixSQoKs9kqSEA5FmpWXVUyOnz7HDT9xI7qCYnUqULzipklMG35ZxGFIOGZCbVTWTgttPWDBYUDtpmLUKQ5e5IU35E9uVInKM_6PpcvFpfCvCdWriIkBD0P_fwUbB19MDRLirTAvTEreFtdDBIJHk5zqUsF73JODjlA_715TOqsoygTgg"/>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Brown Butter Sage Gnocchi</h3>
+<p class="font-body-sm text-on-surface-variant tabular-nums mt-0.5">4 of 5 on hand</p>
+<div class="mt-space-sm flex flex-wrap gap-1.5"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-label-sm">Missing: Fresh sage</span></div>
+</div></div>
+<button class="w-full py-space-sm px-space-md rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container font-label-lg" data-grocery-btn="sage" type="button">+ Add sage to Groceries</button>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md">
+<div class="flex items-start gap-space-md">
+<img class="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0d4loM7ylcEARS2km0HfWEnxNQMyya6r6uUg5HHs_sjSVdy1rkX71c6QkhSSstjxSRaRP2mOWZIQFAf_KlnwtBNeDOKaFfer_1CorUqhQ6u083L44NS0-6ZE-O1IYLwu7w4vK7q2lIpaZrxBKsqgN0CIH-sIuRDFuBtJM754oGGPfjvv9Tkx20GPPup3y57ER6c51gtxxV6wN0pKUkIbKWQ7aWGul3KOyvOgPpnRWLTXpHSlC1-p-4KRjY_IyEg"/>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Roasted Tomato &amp; Burrata Rigatoni</h3>
+<p class="font-body-sm text-on-surface-variant tabular-nums mt-0.5">5 of 7 on hand</p>
+<div class="mt-space-sm flex flex-wrap gap-1.5"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant font-label-sm">Missing: Burrata · Rigatoni</span></div>
+</div></div>
+<button class="w-full py-space-sm px-space-md rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container font-label-lg" data-grocery-btn="2" type="button">+ Add 2 to Groceries</button>
+</article>
+</section>
+</main>
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs bg-surface border-t border-outline-variant">
+<div class="w-full max-w-[390px] flex justify-around items-center">
+<a class="flex flex-col items-center text-on-surface-variant px-3 py-1.5" href="#"><span class="material-symbols-outlined">menu_book</span><span class="font-label-sm mt-0.5">Recipes</span></a>
+<a class="flex flex-col items-center text-on-surface-variant px-3 py-1.5" href="#"><span class="material-symbols-outlined">calendar_today</span><span class="font-label-sm mt-0.5">Plan</span></a>
+<a class="flex flex-col items-center text-on-surface-variant px-3 py-1.5" href="#"><span class="material-symbols-outlined">shopping_cart</span><span class="font-label-sm mt-0.5">Groceries</span></a>
+<a class="flex flex-col items-center bg-primary-container text-on-primary-container rounded-lg px-3 py-1.5" href="#"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">kitchen</span><span class="font-label-sm mt-0.5">Pantry</span></a>
+</div></nav>
+</div>
+<script>
+document.querySelectorAll('.ingredient-chip').forEach(c=>{c.onclick=()=>{const a=c.dataset.active==='true';c.dataset.active=String(!a);c.classList.toggle('bg-on-surface',!a);c.classList.toggle('text-surface-container-lowest',!a);c.classList.toggle('border-on-surface',!a);c.classList.toggle('bg-surface-container-lowest',a);c.classList.toggle('text-on-surface',a);c.classList.toggle('border-outline-variant',a);};});
+document.querySelectorAll('[data-grocery-btn]').forEach(b=>{b.onclick=()=>{const t=b.textContent;b.textContent='Added to Groceries ✓';b.classList.add('text-secondary','border-secondary');setTimeout(()=>{b.textContent=t;b.classList.remove('text-secondary','border-secondary');},1600);};});
+</script>
+</body></html>

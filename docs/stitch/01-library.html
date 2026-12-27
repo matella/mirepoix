@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mirepoix — Recipe Library</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#002112",
+            "surface-variant": "#e6e2dc",
+            "on-background": "#1c1c18",
+            "primary-fixed-dim": "#ffb4a2",
+            "surface-bright": "#fdf9f3",
+            "on-primary": "#ffffff",
+            "surface": "#fdf9f3",
+            "tertiary": "#005e6e",
+            "on-primary-container": "#ffece8",
+            "surface-container": "#f1ede7",
+            "surface-container-low": "#f7f3ed",
+            "primary-fixed": "#ffdad2",
+            "background": "#fdf9f3",
+            "error-container": "#ffdad6",
+            "secondary": "#3a684f",
+            "outline-variant": "#dec0b9",
+            "surface-container-high": "#ebe8e2",
+            "surface-dim": "#dddad4",
+            "on-secondary": "#ffffff",
+            "on-surface-variant": "#57423d",
+            "inverse-on-surface": "#f4f0ea",
+            "inverse-surface": "#31302d",
+            "on-secondary-container": "#3e6c53",
+            "primary-container": "#b84a2e",
+            "on-primary-fixed": "#3c0700",
+            "on-surface": "#1c1c18",
+            "tertiary-fixed": "#acecff",
+            "surface-tint": "#a43c21",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-error-container": "#93000a",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#bceece",
+            "outline": "#8b716b",
+            "surface-container-highest": "#e6e2dc",
+            "secondary-container": "#b9ebcc",
+            "on-tertiary-fixed": "#001f26",
+            "secondary-fixed-dim": "#a0d2b3",
+            "on-tertiary-container": "#d8f6ff",
+            "primary": "#973319",
+            "error": "#ba1a1a",
+            "on-primary-fixed-variant": "#84250b",
+            "on-secondary-fixed-variant": "#214f38",
+            "tertiary-container": "#00788d",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#7cd3ea",
+            "inverse-primary": "#ffb4a2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-md": ["Playfair Display"],
+            "display-lg-mobile": ["Playfair Display"],
+            "headline-lg": ["Playfair Display"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg": ["Playfair Display"],
+            "headline-sm": ["Playfair Display"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+</script>
+<style>.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}body{min-height:max(884px,100dvh)}</style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed pb-24">
+<header class="sticky top-0 z-40 bg-surface">
+<div class="flex justify-between items-center w-full px-margin max-w-7xl mx-auto py-space-md">
+<div class="flex items-center gap-space-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-on-surface">menu_book</span>
+<h1 class="text-headline-md font-headline-md font-semibold text-on-surface tracking-tight">Mirepoix</h1>
+</div>
+<button aria-label="Import recipe" class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</header>
+<main class="px-margin max-w-7xl mx-auto space-y-space-lg pt-space-xs">
+<section aria-label="Search recipes">
+<div class="relative flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5 focus-within:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2.5">search</span>
+<input class="w-full bg-transparent border-none p-0 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0" placeholder="Search recipes, ingredients..." type="search"/>
+<button aria-label="Filter recipes" class="ml-2 text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+</section>
+<nav aria-label="Recipe categories" class="flex items-center gap-space-lg overflow-x-auto no-scrollbar border-b border-outline-variant">
+<button class="pb-2.5 border-b-2 border-primary-container font-label-lg text-label-lg text-on-surface whitespace-nowrap" type="button">All <span class="tabular-nums text-on-surface-variant font-normal">(84)</span></button>
+<button class="pb-2.5 border-b-2 border-transparent font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors" type="button">Weeknight</button>
+<button class="pb-2.5 border-b-2 border-transparent font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors" type="button">Sourdough</button>
+<button class="pb-2.5 border-b-2 border-transparent font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors" type="button">Pasta</button>
+<button class="pb-2.5 border-b-2 border-transparent font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors" type="button">Desserts</button>
+</nav>
+<section aria-label="Tonight's Plan">
+<div class="bg-surface-container-lowest border border-outline-variant border-l-[3px] border-l-primary-container rounded-lg px-space-md py-3 flex items-center justify-between gap-3">
+<div class="min-w-0 flex-1">
+<p class="font-body-sm text-body-sm text-on-surface truncate">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tonight</span>
+<span class="mx-1.5 text-outline-variant">·</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Roasted Tomato &amp; Burrata Rigatoni</span>
+<span class="mx-1.5 text-outline-variant">·</span>
+<span class="tabular-nums text-on-surface-variant">30 min</span>
+</p>
+</div>
+<a class="font-label-lg text-label-lg text-primary-container hover:text-primary shrink-0 flex items-center gap-0.5 transition-colors" href="#cook-mode">Cook</a>
+</div>
+</section>
+<section aria-label="Recipe collection">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy5wcUUkcOcMQHbnvHg6nnewLowVtrWudfp3-cH0e4Xd76jyryNhKMlnBjnRsEqtxmLqKBjtnJMOS29YK20VKnJhw4YiN7MRGQ4UTwhdaFeJbjs1ybgS-XWORLm4fUcDKZPIkwYmhdF3C7z-s7KZkuwtSv-gXKREOUUlhJMyM5dQlxeEsdoHjKXifEj4abmvoVfFuvlR1tM--wxjG52GCscIb_1mIzlp78Lo-u-8pXOTDh6WJPMBCVBOX9KXeojA"/>
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug mb-1.5">Brown Butter Sage Gnocchi</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">25 min · 4 serv.</p>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwbjD2TrcVp5DlHk4TStr6V8i4YontIUm5jPcB6K72B3ponvdMoJU6UtktXe80mpe3gBjlfjhuL700U35EzbgCMrc3FrmZOUhxePbD4H94TiBiI7CBlryo5ds87e4XW_XO2xG23Y7mde02MNw0aBShzNJh9jqsw52y-WJy_P8uOURfCTWnkjJEO06o8J04GgeYqoTFCQ1krTUQ_vo06wN7Qp2HCK-Nk_ZbsgDZSrihappuhYvN5F1b81l4M81ieA"/>
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug mb-1.5">Miso Glazed Aubergine</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">35 min · 2 serv.</p>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGBRm0T6i8_g8By2eqUlnsUgZcyLy5Cm0nEX1pMVMGlA1IboawhMMwOE2yR1wuoItT638JFZa_WccKnCE7PKdrsYfHhGzFPgwXv7_MdGia5KSg10HGf53i8LfcLbStzT_vxI-q_R5Q9j7LAokbPToez4T3jcrka6b3eSDOYGUL0VF9gn9NoippqNyC6zb9mVsuAUr1104RiIXrU6kycmfoNMUFD3NiucGCGHWSGv6oqAaa8tudlm2I0ofXYLAU0Q"/>
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug mb-1.5">Country Sourdough Boule</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">4 hr · 1 loaf</p>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col group cursor-pointer">
+<div class="aspect-[4/3] w-full overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL8aoyxfQmQiqUwqYHF22Pl952a8upKBjRccER1760fyfwHnauBKsFI99-dBaKBnhmisA7GyKNJuY2pIR3PRlovmAeWKB_tsVyI4IaV3TatVfHoDeqEd5CYrzsamMEDO-wFw6TxP3lFI39vb4cyHyKXCJv7366B1hh5HFmLnuWEBVoWPT8ZKkIQ7ZtMyUiGNNJLlOem58OKFPhIvjSOxUfqqOCtRxHrorOwu35WBDln2u6Vouoli7x1fMy5Jr16w"/>
+</div>
+<div class="p-3 flex flex-col justify-between flex-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug mb-1.5">Lemon Ricotta Tart</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">50 min · 8 serv.</p>
+</div>
+</article>
+</div>
+</section>
+</main>
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs bg-surface border-t border-outline-variant">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-lg px-3 py-1.5" href="#recipes"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">menu_book</span><span class="text-label-sm font-label-sm mt-0.5">Recipes</span></a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-lg" href="#plan"><span class="material-symbols-outlined text-[22px]">calendar_today</span><span class="text-label-sm font-label-sm mt-0.5">Plan</span></a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-lg" href="#groceries"><span class="material-symbols-outlined text-[22px]">shopping_cart</span><span class="text-label-sm font-label-sm mt-0.5">Groceries</span></a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-lg" href="#pantry"><span class="material-symbols-outlined text-[22px]">kitchen</span><span class="text-label-sm font-label-sm mt-0.5">Pantry</span></a>
+</nav>
+</body></html>
