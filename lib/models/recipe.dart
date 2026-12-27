@@ -121,25 +121,25 @@ class RecipeStep {
   }
 }
 
-/// Infers a clean culinary technique illustration motif from step text.
+  /// Infers a clean culinary technique illustration motif from EN/FR/NL step text.
 String inferStepMotif(String text) {
   final lower = text.toLowerCase();
-  if (RegExp(r'(boil|simmer|water|pot|blanch|poach)').hasMatch(lower)) {
+  if (RegExp(r'(boil|simmer|water|pot|blanch|poach|bouillant|casserole|eau|koken)').hasMatch(lower)) {
     return 'boil';
   }
-  if (RegExp(r'(skillet|pan|fry|saut|melt|brown|toast|sear|crisp)').hasMatch(lower)) {
+  if (RegExp(r'(skillet|pan|fry|saut|melt|brown|toast|sear|crisp|poêle|poele|revenir|dorer|fondre|bakken)').hasMatch(lower)) {
     return 'skillet';
   }
-  if (RegExp(r'(roast|broil|blister|char|sheet)').hasMatch(lower)) {
+  if (RegExp(r'(roast|broil|blister|char|sheet|rôtir|rotir|griller|roosteren)').hasMatch(lower)) {
     return 'roast';
   }
-  if (RegExp(r'(bake|oven|dutch oven|tart|tin|loaf)').hasMatch(lower)) {
+  if (RegExp(r'(bake|oven|dutch oven|tart|tin|loaf|four|enfourner)').hasMatch(lower)) {
     return 'bake';
   }
-  if (RegExp(r'(whisk|mix|fold|knead|autolyse|dough|beat|stir|batter)').hasMatch(lower)) {
+  if (RegExp(r'(whisk|mix|fold|knead|autolyse|dough|beat|stir|batter|fouetter|mélanger|melanger|pétrir|battre|mengen|kloppen)').hasMatch(lower)) {
     return 'mix';
   }
-  if (RegExp(r'(chop|slice|dice|score|halve|peel|mince|grate)').hasMatch(lower)) {
+  if (RegExp(r'(chop|slice|dice|score|halve|peel|mince|grate|couper|hacher|trancher|émincer|râper|snijden)').hasMatch(lower)) {
     return 'prep';
   }
   return 'plate';

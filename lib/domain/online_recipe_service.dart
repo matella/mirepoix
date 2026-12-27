@@ -49,13 +49,25 @@ class OnlineRecipeService {
       throw const FormatException('Enter a valid http(s) recipe URL.');
     }
 
-    final res = await _client.get(
-      uri,
-      headers: const <String, String>{
-        'Accept': 'text/html,application/xhtml+xml,application/json',
-        'User-Agent': 'MirepoixCookbook/1.0',
-      },
-    ).timeout(const Duration(seconds: 15));
+    http.Response res;
+    try {
+      res = await _client.get(
+        uri,
+        headers: const <String, String>{
+          'Accept': 'text/html,application/xhtml+xml,application/json',
+          'User-Agent': 'MirepoixCookbook/1.0',
+        },
+      ).timeout(const Duration(seconds: 15));
+    } catch (_) {
+      // On Web builds where remote blogs block browser CORS, fall back to a
+      // read-only CORS proxy so pasting any recipe URL works seamlessly.
+      final proxyUri = Uri.https(
+        'api.allorigins.win',
+        '/raw',
+        <String, String>{'url': uri.toString()},
+      );
+      res = await _client.get(proxyUri).timeout(const Duration(seconds: 15));
+    }
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception('Could not load recipe page (HTTP ${res.statusCode}).');

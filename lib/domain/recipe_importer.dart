@@ -41,7 +41,8 @@ class RecipeImporter {
     }
 
     final title = (map['name'] ?? map['title'] ?? 'Imported Recipe').toString().trim();
-    final category = _extractCategory(map);
+    final extractedTags = _extractCategories(map);
+    final category = extractedTags.isNotEmpty ? extractedTags.first : 'Weeknight';
     final prep = _parseMinutes(map['prepTime']) ?? 15;
     final cook = _parseMinutes(map['performTime'] ?? map['cookTime']) ?? 20;
     final servings = _parseServings(map['recipeYield'] ?? map['servings']) ?? 4;
@@ -88,6 +89,7 @@ class RecipeImporter {
       id: 'imp_${DateTime.now().microsecondsSinceEpoch}',
       title: title,
       category: category,
+      tags: extractedTags.isEmpty ? <String>[category] : extractedTags,
       prepMinutes: prep,
       cookMinutes: cook,
       baseServings: servings,
@@ -166,7 +168,7 @@ class RecipeImporter {
   static IngredientItem parseIngredientLine(String line) {
     final cleaned = line.trim();
     final match = RegExp(
-      r'^(\d+(?:[\.,]\d+)?(?:\s*/\s*\d+)?)\s*(kg|g|mg|ml|l|tbsp|tsp|cup|cups|cloves?|leaves?|bunch|bunches|pcs|balls?|slices?|pinch)?\b\s*(.*)$',
+      r'^(\d+(?:[\.,]\d+)?(?:\s*/\s*\d+)?)\s*(kg|g|mg|ml|cl|dl|l|tbsp|tsp|c\.\s*à\s*s\.|c\.\s*à\s*c\.|cup|cups|cloves?|leaves?|bunch|bunches|pcs|balls?|slices?|pinch|gousses?|feuilles?|tranches?)?\b\s*(.*)$',
       caseSensitive: false,
     ).firstMatch(cleaned);
 
@@ -182,7 +184,11 @@ class RecipeImporter {
         qty = double.tryParse(qtyStr);
       }
       final unit = (match.group(2) ?? '').trim();
-      final name = match.group(3)!.trim();
+      final name = match
+          .group(3)!
+          .trim()
+          .replaceFirst(RegExp(r"^(?:de\s+|du\s+|des\s+|d['’]\s*)", caseSensitive: false), '')
+          .trim();
       return IngredientItem(
         name: _capitalize(name),
         canonicalKey: normalizeIngredientKey(name),
@@ -201,16 +207,16 @@ class RecipeImporter {
 
   static Aisle guessAisle(String name) {
     final lower = name.toLowerCase();
-    if (RegExp(r'(tomato|sage|basil|garlic|onion|lemon|aubergine|eggplant|mushroom|herb|spinach|parsley|shallot)').hasMatch(lower)) {
+    if (RegExp(r'(tomato|tomate|sage|sauge|basil|basilic|garlic|ail|onion|oignon|lemon|citron|aubergine|eggplant|mushroom|champignon|herb|spinach|épinard|parsley|persil|shallot|échalote)').hasMatch(lower)) {
       return Aisle.produce;
     }
-    if (RegExp(r'(butter|milk|cream|cheese|parmigiano|pecorino|ricotta|burrata|egg|yogurt)').hasMatch(lower)) {
+    if (RegExp(r'(butter|beurre|milk|lait|cream|crème|creme|cheese|fromage|parmigiano|parmesan|pecorino|ricotta|burrata|egg|œuf|oeuf|jaune|yogurt)').hasMatch(lower)) {
       return Aisle.dairy;
     }
-    if (RegExp(r'(salmon|chicken|beef|pork|fish|shrimp|bacon|pancetta)').hasMatch(lower)) {
+    if (RegExp(r'(salmon|saumon|chicken|poulet|beef|boeuf|pork|porc|fish|poisson|shrimp|crevette|bacon|pancetta|guanciale|lardon)').hasMatch(lower)) {
       return Aisle.protein;
     }
-    if (RegExp(r'(bread|sourdough|baguette|bun|brioche)').hasMatch(lower)) {
+    if (RegExp(r'(bread|pain|sourdough|levain|baguette|bun|brioche)').hasMatch(lower)) {
       return Aisle.bakery;
     }
     return Aisle.pantry;
@@ -225,15 +231,22 @@ class RecipeImporter {
     return null;
   }
 
-  static String _extractCategory(Map<String, dynamic> map) {
+  static List<String> _extractCategories(Map<String, dynamic> map) {
     final raw = map['recipeCategory'] ?? map['category'];
-    if (raw is String && raw.trim().isNotEmpty) return raw.trim();
-    if (raw is List && raw.isNotEmpty) {
-      final first = raw.first;
-      if (first is String && first.trim().isNotEmpty) return first.trim();
-      if (first is Map && first['name'] != null) return first['name'].toString().trim();
+    final out = <String>[];
+    if (raw is String && raw.trim().isNotEmpty) {
+      out.addAll(raw.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty));
+    } else if (raw is List) {
+      for (final item in raw) {
+        if (item is String && item.trim().isNotEmpty) {
+          out.add(item.trim());
+        } else if (item is Map && item['name'] != null) {
+          final n = item['name'].toString().trim();
+          if (n.isNotEmpty) out.add(n);
+        }
+      }
     }
-    return 'Weeknight';
+    return out;
   }
 
   static int? _parseMinutes(dynamic raw) {

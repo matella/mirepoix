@@ -99,5 +99,53 @@ void main() {
       expect(recipe.steps.first.imageUrl, 'https://example.com/step1.jpg');
       expect(recipe.steps.first.visualMotif, 'boil');
     });
+
+    test('imports real French recette-italienne.fr JSON-LD with clean French ingredients & motifs', () {
+      const frenchHtml = '''
+      <html><head><script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": "Mezze maniche à la carbonara",
+        "recipeYield": "4",
+        "prepTime": "PT20M",
+        "cookTime": "PT10M",
+        "recipeCategory": ["Pâtes", "Primi piatti"],
+        "image": ["https://recette-italienne.fr/wp-content/uploads/2025/04/image00003-scaled.jpeg"],
+        "recipeIngredient": [
+          "350 g de Mezze maniche ou autre format de pâtes courtes",
+          "130 g de Guanciale",
+          "60 g de Pecorino Romano D.O.P.",
+          "4 Jaunes d'œufs",
+          "Poivre noir"
+        ],
+        "recipeInstructions": [
+          {"@type": "HowToStep", "name": "Faire toaster le poivre", "text": "Faire toaster les grains de poivre dans une petite poêle à sec."},
+          {"@type": "HowToStep", "name": "Préparer la carbo-crème", "text": "Fouetter les jaunes d'œufs dans un bol avec le pecorino."},
+          {"@type": "HowToStep", "name": "Cuisson des pâtes", "text": "Faire cuire les pâtes dans une grande casserole d'eau bouillante salée."}
+        ]
+      }
+      </script></head></html>
+      ''';
+
+      final recipe = OnlineRecipeService.parseHtmlRecipe(
+        frenchHtml,
+        sourceUrl: 'https://recette-italienne.fr/recette/mezze-maniche-a-la-carbonara/',
+      );
+
+      expect(recipe.title, 'Mezze maniche à la carbonara');
+      expect(recipe.prepMinutes, 20);
+      expect(recipe.cookMinutes, 10);
+      expect(recipe.tags, containsAll(<String>['Pâtes', 'Primi piatti']));
+      expect(recipe.imageUrl, contains('image00003-scaled.jpeg'));
+      expect(recipe.ingredients[0].quantity, 350);
+      expect(recipe.ingredients[0].name, startsWith('Mezze maniche'));
+      expect(recipe.ingredients[1].name, 'Guanciale');
+      expect(recipe.ingredients[1].aisle.name, 'protein');
+      expect(recipe.ingredients[2].aisle.name, 'dairy');
+      expect(recipe.steps[0].visualMotif, 'skillet');
+      expect(recipe.steps[1].visualMotif, 'mix');
+      expect(recipe.steps[2].visualMotif, 'boil');
+    });
   });
 }
