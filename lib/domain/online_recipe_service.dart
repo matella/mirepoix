@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import '../models/recipe.dart';
@@ -49,18 +50,42 @@ class OnlineRecipeService {
       throw const FormatException('Enter a valid http(s) recipe URL.');
     }
 
-    http.Response res;
-    try {
-      res = await _client.get(
-        uri,
-        headers: const <String, String>{
-          'Accept': 'text/html,application/xhtml+xml,application/json',
-          'User-Agent': 'MirepoixCookbook/1.0',
-        },
-      ).timeout(const Duration(seconds: 15));
-    } catch (_) {
-      // On Web builds where remote blogs block browser CORS, fall back to a
-      // read-only CORS proxy so pasting any recipe URL works seamlessly.
+    http.Response? res;
+    if (!kIsWeb) {
+      // Native Android/iOS: fetch the recipe page directly first.
+      try {
+        final direct = await _client.get(
+          uri,
+          headers: const <String, String>{
+            'Accept': 'text/html,application/xhtml+xml,application/json',
+            'User-Agent': 'MirepoixCookbook/1.0',
+          },
+        ).timeout(const Duration(seconds: 15));
+        if (direct.statusCode >= 200 && direct.statusCode < 300) {
+          res = direct;
+        }
+      } catch (_) {
+        // Fall through to CORS/reader relay below.
+      }
+    }
+
+    if (res == null) {
+      // Verified CORS-enabled HTML reader relay (works on Web & as fallback on mobile).
+      try {
+        final jinaUri = Uri.parse('https://r.jina.ai/${uri.toString()}');
+        final jinaRes = await _client.get(
+          jinaUri,
+          headers: const <String, String>{'X-Return-Format': 'html'},
+        ).timeout(const Duration(seconds: 18));
+        if (jinaRes.statusCode >= 200 && jinaRes.statusCode < 300) {
+          res = jinaRes;
+        }
+      } catch (_) {
+        // Try secondary CORS relay below.
+      }
+    }
+
+    if (res == null) {
       final proxyUri = Uri.https(
         'api.allorigins.win',
         '/raw',
