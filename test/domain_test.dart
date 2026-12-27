@@ -8,6 +8,7 @@ import 'package:mirepoix/domain/ai_visual_service.dart';
 import 'package:mirepoix/domain/grocery_merger.dart';
 import 'package:mirepoix/domain/pantry_matcher.dart';
 import 'package:mirepoix/domain/recipe_importer.dart';
+import 'package:mirepoix/l10n/mirepoix_strings.dart';
 import 'package:mirepoix/models/recipe.dart';
 import 'package:mirepoix/state/cookbook_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -182,6 +183,13 @@ void main() {
         store.groceries.any((g) => g.canonicalKey == 'butter' && !g.checked),
         isTrue,
       );
+
+      // Trilingual EN / FR / NL localization
+      expect(store.strings.tabPantry, 'Pantry');
+      store.setLocale(AppLocale.fr);
+      expect(store.strings.tabPantry, 'Garde-manger');
+      store.setLocale(AppLocale.nl);
+      expect(store.strings.tabPantry, 'Voorraad');
     });
   });
 }

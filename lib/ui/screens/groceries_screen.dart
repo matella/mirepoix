@@ -79,6 +79,7 @@ class GroceriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = HeirloomColors.of(context);
+    final s = store.strings;
     final grouped = GroceryMerger.groupByAisle(store.groceries);
     final remaining = store.uncheckedGroceryCount;
     final hasChecked = store.groceries.any((g) => g.checked);
@@ -89,7 +90,7 @@ class GroceriesScreen extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text('Groceries', style: MirepoixTheme.display(context, size: 28)),
+              Text(s.groceriesTitle, style: MirepoixTheme.display(context, size: 28)),
               const Spacer(),
               if (hasChecked)
                 TextButton(
@@ -104,13 +105,13 @@ class GroceriesScreen extends StatelessWidget {
                     );
                   },
                   style: TextButton.styleFrom(foregroundColor: c.sage),
-                  child: const Text('→ Pantry'),
+                  child: Text(s.moveToPantry),
                 ),
               if (hasChecked)
                 TextButton(
                   onPressed: store.clearCheckedGroceries,
                   style: TextButton.styleFrom(foregroundColor: c.terracotta),
-                  child: const Text('Clear'),
+                  child: Text(s.clearLabel),
                 ),
               const SizedBox(width: 4),
               SizedBox(

@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/seed_recipes.dart';
 import '../../domain/ai_visual_service.dart';
@@ -51,6 +54,7 @@ class _EditableStep {
 
 class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
   late final AiVisualService _aiService;
+  final ImagePicker _picker = ImagePicker();
   late final TextEditingController _titleCtrl;
   late final TextEditingController _prepCtrl;
   late final TextEditingController _cookCtrl;
@@ -138,6 +142,32 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       s.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _pickDevicePhoto({int? stepIndex}) async {
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1080,
+        imageQuality: 80,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final dataUri = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      if (!mounted) return;
+      setState(() {
+        if (stepIndex == null) {
+          _imageUrlCtrl.text = dataUri;
+        } else {
+          _steps[stepIndex].imageUrl = dataUri;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open photo picker on this device.')),
+      );
+    }
   }
 
   Future<void> _generateAiCover() async {
@@ -275,11 +305,12 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final c = HeirloomColors.of(context);
+    final s = widget.store.strings;
     final allTags = <String>{...kPresetTags, ..._selectedTags}.toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing == null ? 'New Recipe' : 'Edit Recipe'),
+        title: Text(widget.existing == null ? s.newRecipe : s.editRecipe),
         actions: <Widget>[
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -289,7 +320,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
-              child: const Text('Save'),
+              child: Text(s.saveLabel),
             ),
           ),
         ],
@@ -297,7 +328,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: <Widget>[
-          // Cover Visual + AI Generator
+          // Cover Visual + Device Photo Picker + AI Generator
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Container(
@@ -320,6 +351,14 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
+                  onPressed: () => _pickDevicePhoto(),
+                  icon: const Icon(Icons.photo_library_outlined, size: 17),
+                  label: Text(s.pickPhoto),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
                   onPressed: _generatingCover ? null : _generateAiCover,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: c.terracotta,
@@ -332,7 +371,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.auto_awesome, size: 17),
-                  label: Text(_generatingCover ? 'Generating...' : 'Generate AI Dish Visual'),
+                  label: Text(_generatingCover ? s.generating : s.aiDishVisual),
                 ),
               ),
             ],
@@ -514,14 +553,19 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
                         ),
                         Row(
                           children: <Widget>[
+                            IconButton(
+                              tooltip: s.pickPhoto,
+                              onPressed: () => _pickDevicePhoto(stepIndex: i),
+                              icon: Icon(Icons.photo_library_outlined, size: 17, color: c.inkMuted),
+                            ),
                             TextButton.icon(
                               onPressed: isGen ? null : () => _generateAiStepVisual(i),
                               style: TextButton.styleFrom(
                                 foregroundColor: c.terracotta,
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
                               ),
                               icon: const Icon(Icons.auto_awesome, size: 15),
-                              label: Text(isGen ? 'Generating...' : 'AI Visual'),
+                              label: Text(isGen ? '...' : 'AI'),
                             ),
                             if (_steps.length > 1)
                               IconButton(

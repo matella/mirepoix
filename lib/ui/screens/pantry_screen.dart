@@ -59,6 +59,7 @@ class _PantryScreenState extends State<PantryScreen> {
   Widget build(BuildContext context) {
     final c = HeirloomColors.of(context);
     final store = widget.store;
+    final s = store.strings;
     final matches = store.pantryMatches;
     final readyNow = matches.where((m) => m.isReadyNow).toList();
     final almostThere = matches
@@ -79,7 +80,7 @@ class _PantryScreenState extends State<PantryScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text('Pantry', style: MirepoixTheme.display(context, size: 28)),
+              Text(s.pantryTitle, style: MirepoixTheme.display(context, size: 28)),
               const Spacer(),
               OutlinedButton.icon(
                 onPressed: () {
@@ -99,7 +100,7 @@ class _PantryScreenState extends State<PantryScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
                 icon: const Icon(Icons.inventory_2_outlined, size: 16),
-                label: const Text('Staples', style: TextStyle(fontSize: 12.5)),
+                label: Text(s.staplesBtn, style: const TextStyle(fontSize: 12.5)),
               ),
             ],
           ),
@@ -111,9 +112,9 @@ class _PantryScreenState extends State<PantryScreen> {
                 child: TextField(
                   controller: _quickAddCtrl,
                   onSubmitted: (_) => _addFromBar(),
-                  decoration: const InputDecoration(
-                    hintText: 'Add ingredient on hand (e.g. chicken, sage)...',
-                    prefixIcon: Icon(Icons.add_circle_outline, size: 20),
+                  decoration: InputDecoration(
+                    hintText: s.addStockHint,
+                    prefixIcon: const Icon(Icons.add_circle_outline, size: 20),
                   ),
                 ),
               ),
@@ -347,7 +348,7 @@ class _PantryScreenState extends State<PantryScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'READY TO COOK NOW (${readyNow.length})',
+                  '${s.readyToCookHeader} (${readyNow.length})',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -397,7 +398,7 @@ class _PantryScreenState extends State<PantryScreen> {
             const SizedBox(height: 18),
             // Section 2: Almost There — Complete the List
             Text(
-              'ALMOST THERE · COMPLETE THE LIST',
+              s.almostThereHeader,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,

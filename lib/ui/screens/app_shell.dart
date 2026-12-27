@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/mirepoix_strings.dart';
 import '../../state/cookbook_store.dart';
 import '../../theme/app_theme.dart';
 import 'groceries_screen.dart';
@@ -35,6 +36,7 @@ class _AppShellState extends State<AppShell> {
           listenable: widget.store,
           builder: (ctx, _) {
             final colors = HeirloomColors.of(ctx);
+            final s = widget.store.strings;
             return SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -50,7 +52,7 @@ class _AppShellState extends State<AppShell> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text('Mirepoix Settings', style: MirepoixTheme.display(ctx, size: 21)),
+                        Text(s.settingsTitle, style: MirepoixTheme.display(ctx, size: 21)),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
@@ -74,7 +76,27 @@ class _AppShellState extends State<AppShell> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'APPEARANCE',
+                      s.languageHeader,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.9,
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SegmentedButton<AppLocale>(
+                      segments: const <ButtonSegment<AppLocale>>[
+                        ButtonSegment<AppLocale>(value: AppLocale.en, label: Text('EN')),
+                        ButtonSegment<AppLocale>(value: AppLocale.fr, label: Text('FR')),
+                        ButtonSegment<AppLocale>(value: AppLocale.nl, label: Text('NL')),
+                      ],
+                      selected: <AppLocale>{widget.store.locale},
+                      onSelectionChanged: (sel) => widget.store.setLocale(sel.first),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      s.appearanceHeader,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -163,7 +185,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      '100% offline-first · Stored locally on device · ${AppVersion.label}',
+                      '${s.offlineFooter} · ${AppVersion.label}',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -206,6 +228,7 @@ class _AppShellState extends State<AppShell> {
         ];
 
         final badge = widget.store.uncheckedGroceryCount;
+        final s = widget.store.strings;
 
         return Scaffold(
           body: IndexedStack(index: _tabIndex, children: screens),
@@ -224,7 +247,7 @@ class _AppShellState extends State<AppShell> {
                       child: _NavItem(
                         icon: Icons.menu_book_outlined,
                         activeIcon: Icons.menu_book,
-                        label: 'Recipes',
+                        label: s.tabRecipes,
                         active: _tabIndex == 0,
                         onTap: () => setState(() => _tabIndex = 0),
                       ),
@@ -233,7 +256,7 @@ class _AppShellState extends State<AppShell> {
                       child: _NavItem(
                         icon: Icons.calendar_today_outlined,
                         activeIcon: Icons.calendar_today,
-                        label: 'Plan',
+                        label: s.tabPlan,
                         active: _tabIndex == 1,
                         onTap: () => setState(() => _tabIndex = 1),
                       ),
@@ -242,7 +265,7 @@ class _AppShellState extends State<AppShell> {
                       child: _NavItem(
                         icon: Icons.shopping_cart_outlined,
                         activeIcon: Icons.shopping_cart,
-                        label: 'Groceries',
+                        label: s.tabGroceries,
                         badgeCount: badge,
                         active: _tabIndex == 2,
                         onTap: () => setState(() => _tabIndex = 2),
@@ -252,7 +275,7 @@ class _AppShellState extends State<AppShell> {
                       child: _NavItem(
                         icon: Icons.kitchen_outlined,
                         activeIcon: Icons.kitchen,
-                        label: 'Pantry',
+                        label: s.tabPantry,
                         active: _tabIndex == 3,
                         onTap: () => setState(() => _tabIndex = 3),
                       ),

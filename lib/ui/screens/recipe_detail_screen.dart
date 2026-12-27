@@ -46,6 +46,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         }
 
         final c = HeirloomColors.of(context);
+        final s = widget.store.strings;
         final scale = _servings / recipe.baseServings;
 
         return Scaffold(
@@ -221,7 +222,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'Ingredients',
+                      s.ingredientsTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: MirepoixTheme.display(context, size: 19),
@@ -333,7 +334,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Method', style: MirepoixTheme.display(context, size: 19)),
+              Text(s.methodTitle, style: MirepoixTheme.display(context, size: 19)),
               const SizedBox(height: 8),
               ...List<Widget>.generate(recipe.steps.length, (i) {
                 final step = recipe.steps[i];
@@ -483,7 +484,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ),
                   );
                 },
-                child: const Text('Start Cook Mode'),
+                child: Text(s.startCookMode),
               ),
             ),
           ),

@@ -92,13 +92,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Add Recipe', style: MirepoixTheme.display(ctx, size: 21)),
+                Text(widget.store.strings.addRecipeTitle, style: MirepoixTheme.display(ctx, size: 21)),
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.edit_note_rounded, color: c.terracotta),
-                  title: const Text('Write Manually (with AI Visuals)'),
-                  subtitle: const Text('Custom title, tags, ingredients, steps & AI photos'),
+                  title: Text(widget.store.strings.writeManually),
+                  subtitle: Text(widget.store.strings.writeManuallySub),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     Navigator.of(context).push(
@@ -112,8 +112,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.public, color: c.terracotta),
-                  title: const Text('Search Online or Paste URL'),
-                  subtitle: const Text('Discover recipes or scrape any blog URL offline'),
+                  title: Text(widget.store.strings.searchOnlineOption),
+                  subtitle: Text(widget.store.strings.searchOnlineSub),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     Navigator.of(context).push(
@@ -127,8 +127,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.code_rounded, color: c.inkMuted),
-                  title: const Text('Paste Mealie JSON or Plain Text'),
-                  subtitle: const Text('Instant offline import from Mealie or notes'),
+                  title: Text(widget.store.strings.pasteJsonOption),
+                  subtitle: Text(widget.store.strings.pasteJsonSub),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _showImportSheet();
@@ -288,7 +288,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 controller: _searchCtrl,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Search recipes, ingredients...',
+                  hintText: widget.store.strings.searchHint,
                   prefixIcon: Icon(Icons.search, color: c.inkMuted, size: 20),
                   suffixIcon: _searchCtrl.text.isEmpty
                       ? null
@@ -382,7 +382,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: <Widget>[
                                         Text(
-                                          'TONIGHT · ${tonight.formattedDuration.toUpperCase()}',
+                                          '${widget.store.strings.tonightLabel} · ${tonight.formattedDuration.toUpperCase()}',
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
@@ -413,9 +413,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                         vertical: 6,
                                       ),
                                     ),
-                                    child: const Text(
-                                      'Cook',
-                                      style: TextStyle(fontWeight: FontWeight.w600),
+                                    child: Text(
+                                      widget.store.strings.cookAction,
+                                      style: const TextStyle(fontWeight: FontWeight.w600),
                                     ),
                                   ),
                                 ],

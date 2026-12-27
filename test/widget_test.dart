@@ -66,6 +66,8 @@ void main() {
       200,
       scrollable: pantryList,
     );
+    await tester.ensureVisible(find.text('+ Add fresh sage to Groceries'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('+ Add fresh sage to Groceries'));
     await tester.pumpAndSettle();
 

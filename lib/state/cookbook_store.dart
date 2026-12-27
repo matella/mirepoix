@@ -7,6 +7,7 @@ import '../data/seed_recipes.dart';
 import '../domain/grocery_merger.dart';
 import '../domain/pantry_matcher.dart';
 import '../domain/recipe_importer.dart';
+import '../l10n/mirepoix_strings.dart';
 import '../models/recipe.dart';
 
 /// Offline-first local state store persisted in SharedPreferences.
@@ -29,6 +30,7 @@ class CookbookStore extends ChangeNotifier {
   };
   String _tonightRecipeId = 'roasted-tomato-burrata-rigatoni';
   ThemeMode _themeMode = ThemeMode.system;
+  AppLocale _locale = AppLocale.en;
   String _geminiApiKey = '';
 
   bool get loaded => _loaded;
@@ -38,6 +40,8 @@ class CookbookStore extends ChangeNotifier {
   List<GroceryItem> get groceries => List<GroceryItem>.unmodifiable(_groceries);
   Map<String, String> get mealPlan => Map<String, String>.unmodifiable(_mealPlan);
   ThemeMode get themeMode => _themeMode;
+  AppLocale get locale => _locale;
+  MirepoixStrings get strings => MirepoixStrings(_locale);
   String get geminiApiKey => _geminiApiKey;
 
   int get uncheckedGroceryCount => _groceries.where((g) => !g.checked).length;
@@ -140,6 +144,7 @@ class CookbookStore extends ChangeNotifier {
           'dark' => ThemeMode.dark,
           _ => ThemeMode.system,
         };
+        _locale = AppLocale.fromCode(json['locale'] as String?);
       } catch (_) {
         // Keep seeded defaults if persisted blob is corrupted.
       }
@@ -160,6 +165,7 @@ class CookbookStore extends ChangeNotifier {
       'mealPlan': _mealPlan,
       'tonightRecipeId': _tonightRecipeId,
       'themeMode': _themeMode.name,
+      'locale': _locale.name,
     });
     await prefs.setString(_storageKey, payload);
   }
@@ -167,6 +173,13 @@ class CookbookStore extends ChangeNotifier {
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
+    notifyListeners();
+    _persist();
+  }
+
+  void setLocale(AppLocale locale) {
+    if (_locale == locale) return;
+    _locale = locale;
     notifyListeners();
     _persist();
   }

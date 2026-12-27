@@ -89,6 +89,7 @@ class PlanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = HeirloomColors.of(context);
+    final s = store.strings;
     final plannedCount = store.mealPlan.length;
 
     return SafeArea(
@@ -98,7 +99,7 @@ class PlanScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text('Meal Plan', style: MirepoixTheme.display(context, size: 28)),
+              Text(s.mealPlanTitle, style: MirepoixTheme.display(context, size: 28)),
               Text(
                 '$plannedCount planned',
                 style: TextStyle(
@@ -155,7 +156,7 @@ class PlanScreen extends StatelessWidget {
                             ),
                           );
                         },
-                  child: const Text('Sync List'),
+                  child: Text(s.syncList),
                 ),
               ],
             ),
