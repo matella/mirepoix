@@ -71,7 +71,11 @@ void main() {
                 "image": ["https://example.com/carbonara.jpg"],
                 "recipeIngredient": ["400 g spaghetti", "4 eggs", "100 g pecorino"],
                 "recipeInstructions": [
-                  { "@type": "HowToStep", "text": "Boil spaghetti for 9 minutes." },
+                  {
+                    "@type": "HowToStep",
+                    "text": "Boil spaghetti for 9 minutes.",
+                    "image": "https://example.com/step1.jpg"
+                  },
                   { "@type": "HowToStep", "text": "Toss off heat with egg and cheese mixture." }
                 ]
               }
@@ -92,6 +96,8 @@ void main() {
       expect(recipe.sourceUrl, 'https://example.com/carbonara');
       expect(recipe.ingredients.length, 3);
       expect(recipe.steps.first.durationSeconds, 540);
+      expect(recipe.steps.first.imageUrl, 'https://example.com/step1.jpg');
+      expect(recipe.steps.first.visualMotif, 'boil');
     });
   });
 }

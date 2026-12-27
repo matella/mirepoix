@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recipe.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/step_visual_art.dart';
 
 class CookModeScreen extends StatefulWidget {
   const CookModeScreen({
@@ -224,6 +225,14 @@ class _CookModeScreenState extends State<CookModeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
+                        StepVisualArt(
+                          motif: step.visualMotif,
+                          stepNumber: _stepIndex + 1,
+                          imageUrl: step.imageUrl,
+                          accentHex: widget.recipe.accentHex,
+                          aspectRatio: 16 / 8,
+                        ),
+                        const SizedBox(height: 16),
                         Text(
                           step.title.isEmpty
                               ? 'Step ${_stepIndex + 1}'

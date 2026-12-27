@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../state/cookbook_store.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/recipe_plate_art.dart';
+import '../widgets/step_visual_art.dart';
 import 'cook_mode_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
@@ -356,8 +357,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                   color: c.ink,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 8),
                             ],
+                            StepVisualArt(
+                              motif: step.visualMotif,
+                              stepNumber: i + 1,
+                              imageUrl: step.imageUrl,
+                              accentHex: recipe.accentHex,
+                              aspectRatio: 16 / 7,
+                            ),
+                            const SizedBox(height: 10),
                             Text(
                               step.instruction,
                               style: TextStyle(

@@ -62,12 +62,14 @@ class RecipeImporter {
       final entry = rawSteps[i];
       String text = '';
       String stepTitle = 'Step ${i + 1}';
+      String stepImage = '';
       if (entry is String) {
         text = entry.trim();
       } else if (entry is Map<String, dynamic>) {
         text = (entry['text'] ?? entry['instruction'] ?? '').toString().trim();
         final name = (entry['name'] ?? entry['title'] ?? '').toString().trim();
         if (name.isNotEmpty) stepTitle = name;
+        stepImage = _extractImageUrl(entry['image']);
       }
       if (text.isNotEmpty) {
         steps.add(
@@ -75,6 +77,8 @@ class RecipeImporter {
             title: stepTitle,
             instruction: text,
             durationSeconds: _detectDurationSeconds(text),
+            imageUrl: stepImage,
+            visualMotif: inferStepMotif('$stepTitle $text'),
           ),
         );
       }
@@ -134,6 +138,7 @@ class RecipeImporter {
             title: 'Step ${steps.length + 1}',
             instruction: cleaned,
             durationSeconds: _detectDurationSeconds(cleaned),
+            visualMotif: inferStepMotif(cleaned),
           ),
         );
       } else {
@@ -253,6 +258,13 @@ class RecipeImporter {
       if (m != null) return int.tryParse(m.group(0)!);
     }
     return null;
+  }
+
+  static String _extractImageUrl(dynamic raw) {
+    if (raw is String) return raw.trim();
+    if (raw is List && raw.isNotEmpty) return _extractImageUrl(raw.first);
+    if (raw is Map && raw['url'] is String) return (raw['url'] as String).trim();
+    return '';
   }
 
   static String _capitalize(String s) {

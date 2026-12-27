@@ -83,6 +83,8 @@ class RecipeStep {
     this.durationSeconds,
     this.timerLabel,
     this.ingredientsHint = '',
+    this.imageUrl = '',
+    this.visualMotif = 'plate',
   });
 
   final String title;
@@ -90,6 +92,8 @@ class RecipeStep {
   final int? durationSeconds;
   final String? timerLabel;
   final String ingredientsHint;
+  final String imageUrl;
+  final String visualMotif;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'title': title,
@@ -97,17 +101,48 @@ class RecipeStep {
         'durationSeconds': durationSeconds,
         'timerLabel': timerLabel,
         'ingredientsHint': ingredientsHint,
+        'imageUrl': imageUrl,
+        'visualMotif': visualMotif,
       };
 
   factory RecipeStep.fromJson(Map<String, dynamic> json) {
+    final instruction = (json['instruction'] as String? ?? '').trim();
     return RecipeStep(
       title: (json['title'] as String? ?? '').trim(),
-      instruction: (json['instruction'] as String? ?? '').trim(),
+      instruction: instruction,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
       timerLabel: json['timerLabel'] as String?,
       ingredientsHint: (json['ingredientsHint'] as String? ?? '').trim(),
+      imageUrl: (json['imageUrl'] as String? ?? '').trim(),
+      visualMotif: (json['visualMotif'] as String? ?? '').trim().isNotEmpty
+          ? (json['visualMotif'] as String).trim()
+          : inferStepMotif(instruction),
     );
   }
+}
+
+/// Infers a clean culinary technique illustration motif from step text.
+String inferStepMotif(String text) {
+  final lower = text.toLowerCase();
+  if (RegExp(r'(boil|simmer|water|pot|blanch|poach)').hasMatch(lower)) {
+    return 'boil';
+  }
+  if (RegExp(r'(skillet|pan|fry|saut|melt|brown|toast|sear|crisp)').hasMatch(lower)) {
+    return 'skillet';
+  }
+  if (RegExp(r'(roast|broil|blister|char|sheet)').hasMatch(lower)) {
+    return 'roast';
+  }
+  if (RegExp(r'(bake|oven|dutch oven|tart|tin|loaf)').hasMatch(lower)) {
+    return 'bake';
+  }
+  if (RegExp(r'(whisk|mix|fold|knead|autolyse|dough|beat|stir|batter)').hasMatch(lower)) {
+    return 'mix';
+  }
+  if (RegExp(r'(chop|slice|dice|score|halve|peel|mince|grate)').hasMatch(lower)) {
+    return 'prep';
+  }
+  return 'plate';
 }
 
 class Recipe {

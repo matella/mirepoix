@@ -35,10 +35,11 @@ void main() {
     await tester.scrollUntilVisible(find.text('625 g'), 180);
     expect(find.text('625 g'), findsOneWidget);
 
-    // 3. Enter Hands-Free Cook Mode
+    // 3. Enter Hands-Free Cook Mode (verifies per-step visual image renders too)
     await tester.tap(find.text('Start Cook Mode'));
     await tester.pumpAndSettle();
     expect(find.text('STEP 01 OF 03'), findsOneWidget);
+    expect(find.text('STEP 01 · SIMMER & BOIL'), findsOneWidget);
 
     // Exit Cook Mode and Detail back to Shell
     await tester.tap(find.byIcon(Icons.close));

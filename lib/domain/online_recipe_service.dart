@@ -161,6 +161,7 @@ class OnlineRecipeService {
           instruction: text,
           durationSeconds: (mins != null && mins > 0) ? mins * 60 : null,
           timerLabel: (mins != null && mins > 0) ? 'Step ${i + 1}' : null,
+          visualMotif: inferStepMotif(text),
         ),
       );
     }
