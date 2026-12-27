@@ -6,6 +6,7 @@ import '../../state/cookbook_store.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/recipe_plate_art.dart';
 import 'cook_mode_screen.dart';
+import 'discover_online_screen.dart';
 import 'recipe_detail_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -169,6 +170,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   const SizedBox(width: 8),
                   Text('Mirepoix', style: MirepoixTheme.display(context, size: 24)),
                   const Spacer(),
+                  IconButton(
+                    tooltip: 'Search Online & Import URL',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DiscoverOnlineScreen(store: widget.store),
+                        ),
+                      );
+                    },
+                    icon: Icon(Icons.public, color: c.terracotta, size: 21),
+                  ),
                   IconButton(
                     tooltip: 'Settings & Version',
                     onPressed: widget.onOpenSettings,
@@ -412,6 +424,7 @@ class _RecipeGridCard extends StatelessWidget {
               child: RecipePlateArt(
                 accentHex: recipe.accentHex,
                 motif: recipe.motif,
+                imageUrl: recipe.imageUrl,
               ),
             ),
             Expanded(

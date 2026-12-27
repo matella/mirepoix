@@ -122,6 +122,7 @@ class Recipe {
     required this.steps,
     this.notes = '',
     this.sourceUrl = '',
+    this.imageUrl = '',
     this.bookmarked = false,
     this.accentHex = 0xFFD8B89C,
     this.motif = 'plate',
@@ -137,6 +138,7 @@ class Recipe {
   final List<RecipeStep> steps;
   final String notes;
   final String sourceUrl;
+  final String imageUrl;
   final bool bookmarked;
   final int accentHex;
   final String motif;
@@ -161,6 +163,7 @@ class Recipe {
     List<RecipeStep>? steps,
     String? notes,
     String? sourceUrl,
+    String? imageUrl,
     bool? bookmarked,
     int? accentHex,
     String? motif,
@@ -176,6 +179,7 @@ class Recipe {
       steps: steps ?? this.steps,
       notes: notes ?? this.notes,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      imageUrl: imageUrl ?? this.imageUrl,
       bookmarked: bookmarked ?? this.bookmarked,
       accentHex: accentHex ?? this.accentHex,
       motif: motif ?? this.motif,
@@ -193,6 +197,7 @@ class Recipe {
         'steps': steps.map((e) => e.toJson()).toList(),
         'notes': notes,
         'sourceUrl': sourceUrl,
+        'imageUrl': imageUrl,
         'bookmarked': bookmarked,
         'accentHex': accentHex,
         'motif': motif,
@@ -216,6 +221,7 @@ class Recipe {
           .toList(),
       notes: (json['notes'] as String? ?? '').trim(),
       sourceUrl: (json['sourceUrl'] as String? ?? '').trim(),
+      imageUrl: (json['imageUrl'] as String? ?? '').trim(),
       bookmarked: json['bookmarked'] == true,
       accentHex: (json['accentHex'] as num?)?.toInt() ?? 0xFFD8B89C,
       motif: json['motif'] as String? ?? 'plate',

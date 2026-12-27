@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// Tactile print-cookbook cover plate that renders crisply 100% offline with
-/// warm ceramic & botanical minimalism (zero network dependency, zero emojis).
+/// Tactile print-cookbook cover plate that shows real recipe photography when
+/// available and falls back smoothly to warm offline ceramic plate art.
 class RecipePlateArt extends StatelessWidget {
   const RecipePlateArt({
     super.key,
     required this.accentHex,
     required this.motif,
+    this.imageUrl = '',
     this.compact = false,
   });
 
   final int accentHex;
   final String motif;
+  final String imageUrl;
   final bool compact;
 
   IconData get _icon => switch (motif) {
@@ -29,6 +31,21 @@ class RecipePlateArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fallback = _buildPlate(context);
+    if (imageUrl.trim().isEmpty) return fallback;
+
+    return Image.network(
+      imageUrl.trim(),
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => fallback,
+      loadingBuilder: (_, child, progress) {
+        if (progress == null) return child;
+        return fallback;
+      },
+    );
+  }
+
+  Widget _buildPlate(BuildContext context) {
     final c = HeirloomColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseColor = Color(accentHex);
@@ -40,9 +57,7 @@ class RecipePlateArt extends StatelessWidget {
         : c.ink.withValues(alpha: 0.14);
 
     return Container(
-      decoration: BoxDecoration(
-        color: plateTint,
-      ),
+      decoration: BoxDecoration(color: plateTint),
       child: Center(
         child: Container(
           width: compact ? 38 : 68,

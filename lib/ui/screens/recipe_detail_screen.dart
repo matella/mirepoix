@@ -84,6 +84,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     child: RecipePlateArt(
                       accentHex: recipe.accentHex,
                       motif: recipe.motif,
+                      imageUrl: recipe.imageUrl,
                     ),
                   ),
                 ),
